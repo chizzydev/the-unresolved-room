@@ -17,6 +17,11 @@
       a, button { font: inherit; min-height: 44px; padding: .65rem .9rem; }
       a { color: inherit; }
       .meta { display: flex; flex-wrap: wrap; gap: 1rem; }
+      #unresolved-history { margin-block: 1.5rem; }
+      #unresolved-list { padding-inline-start: 1.25rem; }
+      #unresolved-list li { margin-block: .75rem; }
+      #unresolved-list a { display: inline-block; overflow-wrap: anywhere; }
+      .history-meta { display: block; margin-top: .25rem; }
     </style>
   </head>
   <body>
@@ -51,6 +56,13 @@
         </form>
       </section>
 
+      <section id="unresolved-history" aria-labelledby="unresolved-history-heading">
+        <h2 id="unresolved-history-heading">Unresolved requests</h2>
+        <p>Unresolved items remain here.</p>
+        <p id="history-empty">No other unresolved requests.</p>
+        <ul id="unresolved-list"></ul>
+      </section>
+
       <p id="live-status" role="status" aria-live="polite"></p>
 
       <nav aria-label="404 recovery">
@@ -58,7 +70,7 @@
         <button id="back-button" type="button">Back</button>
       </nav>
 
-      <p><small>N3 system proof surface — real lifecycle first; championship art and motion intentionally deferred.</small></p>
+      <p><small>N4 semantic interaction proof surface — keyboard and real request selection before championship art.</small></p>
     </main>
     <script type="module" src="/src/404.ts"></script>
   </body>

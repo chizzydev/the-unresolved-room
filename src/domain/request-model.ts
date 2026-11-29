@@ -1,6 +1,7 @@
 export const REQUEST_SCHEMA_VERSION = 1 as const;
 export const MAX_UNRESOLVED_REQUESTS = 4;
 export const MAX_DISPLAY_TARGET_LENGTH = 1200;
+export const MAX_NAVIGATION_TARGET_LENGTH = 4096;
 
 export type RequestStatus = 'unresolved';
 
@@ -9,6 +10,7 @@ export interface RequestRecord {
   id: string;
   targetKey: string;
   displayTarget: string;
+  navigationTarget?: string | null;
   attemptCount: number;
   status: RequestStatus;
   createdAt: number;
@@ -19,6 +21,7 @@ export function createRequestRecord(input: {
   id?: string;
   targetKey: string;
   displayTarget: string;
+  navigationTarget?: string;
   now: number;
   attemptCount?: number;
 }): RequestRecord {
@@ -27,10 +30,22 @@ export function createRequestRecord(input: {
     id: input.id ?? createRequestId(),
     targetKey: input.targetKey,
     displayTarget: boundDisplayTarget(input.displayTarget),
+    navigationTarget: normalizeNavigationTarget(input.navigationTarget),
     attemptCount: normalizeAttempt(input.attemptCount ?? 1),
     status: 'unresolved',
     createdAt: input.now,
     lastFailedAt: input.now,
+  };
+}
+
+export function refreshRequestTarget(
+  record: RequestRecord,
+  input: { displayTarget: string; navigationTarget: string },
+): RequestRecord {
+  return {
+    ...record,
+    displayTarget: boundDisplayTarget(input.displayTarget),
+    navigationTarget: normalizeNavigationTarget(input.navigationTarget),
   };
 }
 
@@ -47,11 +62,17 @@ export function isRequestRecord(value: unknown): value is RequestRecord {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<RequestRecord>;
 
+  const navigationTargetValid =
+    candidate.navigationTarget === undefined ||
+    candidate.navigationTarget === null ||
+    isSafeNavigationTarget(candidate.navigationTarget);
+
   return (
     candidate.version === REQUEST_SCHEMA_VERSION &&
     typeof candidate.id === 'string' && candidate.id.length >= 8 && candidate.id.length <= 128 &&
     typeof candidate.targetKey === 'string' && candidate.targetKey.length >= 3 && candidate.targetKey.length <= 160 &&
     typeof candidate.displayTarget === 'string' && candidate.displayTarget.length <= MAX_DISPLAY_TARGET_LENGTH + 1 &&
+    navigationTargetValid &&
     Number.isInteger(candidate.attemptCount) && (candidate.attemptCount ?? 0) >= 1 && (candidate.attemptCount ?? 0) <= 1_000_000 &&
     candidate.status === 'unresolved' &&
     typeof candidate.createdAt === 'number' && Number.isFinite(candidate.createdAt) &&
@@ -84,6 +105,15 @@ function boundDisplayTarget(value: string): string {
   const headLength = Math.floor(MAX_DISPLAY_TARGET_LENGTH * 0.72);
   const tailLength = MAX_DISPLAY_TARGET_LENGTH - headLength - 1;
   return `${value.slice(0, headLength)}…${value.slice(-tailLength)}`;
+}
+
+function normalizeNavigationTarget(value: string | undefined): string | null {
+  if (!value || !isSafeNavigationTarget(value)) return null;
+  return value;
+}
+
+function isSafeNavigationTarget(value: string): boolean {
+  return value.startsWith('/') && value.length <= MAX_NAVIGATION_TARGET_LENGTH;
 }
 
 function normalizeAttempt(value: number): number {

@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "e2e:install": "playwright install chromium",
     "e2e": "playwright test",
-    "e2e:round-trip": "playwright test tests/e2e/round-trip.spec.ts"
+    "e2e:round-trip": "playwright test tests/e2e/round-trip.spec.ts",
+    "e2e:semantic": "playwright test tests/e2e/semantic-interaction.spec.ts"
   },
   "dependencies": {
     "animejs": "4.5.0"
