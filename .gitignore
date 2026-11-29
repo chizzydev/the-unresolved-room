@@ -6,3 +6,7 @@ test-results/
 *.log
 
 *.tsbuildinfo
+
+# Local Netlify folder
+.netlify
+.agents/
