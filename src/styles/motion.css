@@ -1,0 +1,30 @@
+html[data-motion="full"] .request-carrier,
+html[data-motion="full"] .destination-carriage {
+  will-change: transform, opacity;
+}
+
+html[data-return-pending="true"] #request-object {
+  opacity: 0 !important;
+}
+
+html[data-return-pending="true"] #state-label,
+html[data-return-pending="true"] #attempt-count {
+  opacity: 0 !important;
+}
+
+html[data-return-pending="true"] #memory-shadow {
+  opacity: 1;
+}
+
+.request-carrier[data-navigation-state="navigating"] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .request-carrier,
+  .destination-carriage,
+  .memory-shadow {
+    transform: none !important;
+    transition: none !important;
+  }
+}

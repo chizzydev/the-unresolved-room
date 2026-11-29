@@ -1,0 +1,217 @@
+@import "./tokens.css";
+@import "./base.css";
+
+.home-shell {
+  width: min(100%, 900px);
+  min-height: 100vh;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  display: grid;
+  place-items: center;
+}
+
+.home-panel {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--room-deep);
+  box-shadow: 0 28px 70px rgba(0,0,0,.38);
+}
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: .68rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.home-body { padding: clamp(1rem, 4vw, 2.2rem); }
+
+.home-intro > h1 {
+  margin: 0 0 .45rem;
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  letter-spacing: -.04em;
+}
+
+.home-intro > p {
+  margin: 0;
+  color: #8c948d;
+}
+
+.delivery-receipt {
+  margin-bottom: 1.4rem;
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  color: var(--ink);
+  background: var(--bone);
+  border: 1px solid #ece6d9;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(0,0,0,.28);
+}
+
+html[data-delivery-pending="true"] #resolution-receipt[hidden] {
+  display: grid !important;
+}
+
+html[data-delivery-pending="true"] .home-intro {
+  opacity: .42;
+}
+
+.delivery-stripe { background: var(--resolved); }
+
+.delivery-content {
+  padding: clamp(1rem, 3vw, 1.55rem);
+}
+
+.delivery-kicker {
+  margin: 0 0 .35rem;
+  color: #445647;
+  font: 750 .64rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .12em;
+}
+
+.delivery-content h2 {
+  margin: 0 0 1rem;
+  color: #314134;
+  font-size: clamp(1.65rem, 4vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+
+.delivery-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block: 1px solid var(--paper-line);
+}
+
+.delivery-grid div { padding: .75rem 0; }
+
+.delivery-grid div + div {
+  padding-left: 1rem;
+  border-left: 1px solid var(--paper-line);
+}
+
+.delivery-grid dt {
+  color: #4b584c;
+  font: 700 .62rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .1em;
+}
+
+.delivery-grid dd {
+  margin: .25rem 0 0;
+  color: var(--ink);
+  font: 750 .9rem/1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.delivery-note {
+  margin: .9rem 0 0;
+  color: #49564a;
+  font-size: .83rem;
+}
+
+.home-actions {
+  margin-top: 1.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+
+.home-actions a {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: .55rem .78rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  background: var(--room-panel);
+  text-decoration: none;
+}
+
+@media (max-width: 560px) {
+  .home-shell {
+    min-height: 100svh;
+    place-items: start center;
+    padding: .6rem;
+  }
+
+  .home-panel {
+    margin-top: .35rem;
+  }
+
+  .home-header {
+    padding: .62rem .7rem;
+    font-size: .56rem;
+    letter-spacing: .09em;
+  }
+
+  .home-body {
+    padding: .9rem;
+  }
+
+  .delivery-receipt {
+    margin-bottom: .8rem;
+  }
+
+  .delivery-content {
+    padding: 1rem;
+  }
+
+  .delivery-content h2 {
+    margin-bottom: .78rem;
+    font-size: 2.08rem;
+  }
+
+  /* The two instrument readouts fit comfortably side by side at 390px and
+     save a full row of vertical travel. */
+  .delivery-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(86px, .65fr);
+  }
+
+  .delivery-grid div {
+    min-width: 0;
+    padding: .58rem 0;
+  }
+
+  .delivery-grid div + div {
+    padding-left: .7rem;
+    border-left: 1px solid var(--paper-line);
+    border-top: 0;
+  }
+
+  .delivery-grid dd {
+    overflow-wrap: anywhere;
+    font-size: .82rem;
+  }
+
+  .delivery-note {
+    margin-top: .72rem;
+    font-size: .78rem;
+  }
+
+  .home-intro > h1 {
+    font-size: 1.7rem;
+  }
+
+  .home-intro > p {
+    font-size: .8rem;
+    line-height: 1.4;
+  }
+
+  .home-actions {
+    margin-top: .8rem;
+  }
+
+  .home-actions a {
+    width: 100%;
+    min-height: 50px;
+    justify-content: center;
+    font-size: .78rem;
+  }
+}

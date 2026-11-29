@@ -8,6 +8,7 @@ import {
 import { consumeReplayIntent, writeReplayIntent, writeResolutionIntent } from './domain/navigation-intent';
 import { findById, findByTargetKey, loadUnresolved, safeStorage, upsertUnresolved } from './domain/request-store';
 import { readCurrentRequestTarget } from './domain/url-model';
+import type { DestinationValue, MotionController } from './motion/motion-system';
 
 const requestObject = document.querySelector<HTMLElement>('#request-object');
 const failedRequest = document.querySelector<HTMLElement>('#failed-request');
@@ -20,6 +21,19 @@ const routingForm = document.querySelector<HTMLFormElement>('#routing-form');
 const backButton = document.querySelector<HTMLButtonElement>('#back-button');
 const historyList = document.querySelector<HTMLUListElement>('#unresolved-list');
 const historyEmpty = document.querySelector<HTMLElement>('#history-empty');
+const requestRack = document.querySelector<HTMLElement>('#unresolved-history');
+const memoryShadow = document.querySelector<HTMLElement>('#memory-shadow');
+const destinationCarriage = document.querySelector<HTMLElement>('#destination-carriage');
+const detentTrack = document.querySelector<HTMLElement>('#destination-track');
+const sendButton = document.querySelector<HTMLButtonElement>('#send-again');
+
+const noMotion: MotionController = {
+  syncDestination: () => undefined,
+  playEntry: () => undefined,
+  depart: async () => undefined,
+};
+
+let motion: MotionController = noMotion;
 
 const localStore = safeStorage(() => window.localStorage);
 const sessionStore = safeStorage(() => window.sessionStorage);
@@ -67,18 +81,23 @@ if (replayIntent) {
 unresolved = upsertUnresolved(localStore, record);
 render(record, returnedFromReplay);
 renderHistory(unresolved, record.id);
+void loadMotion(returnedFromReplay);
 
-routingForm?.addEventListener('submit', (event) => {
+routingForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
 
-  const form = new FormData(routingForm);
-  const destination = form.get('destination');
+  const destination = selectedDestination();
 
   if (destination === 'home') {
     writeResolutionIntent(sessionStore, record.id, Date.now());
     announce('Sending request to Home.');
     requestObject?.setAttribute('data-navigation-state', 'navigating');
-    window.location.assign('/');
+
+    try {
+      await motion.depart('home');
+    } finally {
+      window.location.assign('/');
+    }
     return;
   }
 
@@ -91,14 +110,18 @@ routingForm?.addEventListener('submit', (event) => {
   announce('Sending request again to this address.');
   requestObject?.setAttribute('data-navigation-state', 'navigating');
 
-  // A reload is an actual document navigation to the unchanged request target.
-  // Netlify must answer it with another genuine HTTP 404.
-  window.location.reload();
+  try {
+    await motion.depart('replay');
+  } finally {
+    window.location.reload();
+  }
 });
 
 routingForm?.addEventListener('change', () => {
-  const selected = routingForm.querySelector<HTMLInputElement>('input[name="destination"]:checked');
-  announce(selected?.value === 'home' ? 'Destination Home selected.' : 'Destination This Address selected.');
+  const selected = selectedDestination();
+  motion.syncDestination(selected);
+  requestObject?.setAttribute('data-selected-destination', selected);
+  announce(selected === 'home' ? 'Destination Home selected.' : 'Destination This Address selected.');
 });
 
 backButton?.addEventListener('click', () => {
@@ -106,7 +129,6 @@ backButton?.addEventListener('click', () => {
     window.history.back();
     return;
   }
-
   window.location.assign('/');
 });
 
@@ -118,6 +140,7 @@ function render(current: RequestRecord, returned: boolean): void {
   requestObject?.setAttribute('data-request-id', current.id);
   requestObject?.setAttribute('data-attempt', String(current.attemptCount));
   requestObject?.setAttribute('data-state', 'unresolved');
+  requestObject?.setAttribute('data-selected-destination', selectedDestination());
 
   if (returned) {
     if (stateLabel) stateLabel.textContent = 'RETURNED';
@@ -131,43 +154,142 @@ function render(current: RequestRecord, returned: boolean): void {
 }
 
 function renderHistory(records: RequestRecord[], currentId: string): void {
-  if (!historyList || !historyEmpty) return;
+  if (!historyList || !historyEmpty || !requestRack) return;
 
   const previous = records.filter((item) => item.id !== currentId);
   historyList.replaceChildren();
   historyEmpty.hidden = previous.length > 0;
 
-  for (const item of previous) {
+  requestRack.dataset.empty = previous.length === 0 ? 'true' : 'false';
+  requestRack.dataset.count = String(previous.length);
+
+  const rackCopy = requestRack.querySelector<HTMLElement>('.rack-header p');
+  if (rackCopy) {
+    rackCopy.textContent = previous.length === 0
+      ? 'No other failed requests remain registered.'
+      : `${previous.length} other failed request${previous.length === 1 ? '' : 's'} remain registered.`;
+  }
+
+  for (const [index, item] of previous.entries()) {
     const listItem = document.createElement('li');
+    listItem.className = 'history-slot';
+    listItem.dataset.historyRequestId = item.id;
+    listItem.dataset.historyAttempt = String(item.attemptCount);
+    listItem.dataset.historyOrder = String(index + 1);
+
+    const slotHeader = document.createElement('div');
+    slotHeader.className = 'history-slot-header';
+
+    const slotId = document.createElement('span');
+    slotId.className = 'history-slot-id';
+    slotId.textContent = shortRequestId(item.id);
+
+    const slotAttempt = document.createElement('span');
+    slotAttempt.className = 'history-slot-attempt';
+    slotAttempt.textContent = `ATTEMPT ${String(item.attemptCount).padStart(2, '0')}`;
+
+    slotHeader.append(slotId, slotAttempt);
+    listItem.append(slotHeader);
+
     const destination = item.navigationTarget ?? null;
 
     if (destination) {
       const link = document.createElement('a');
       link.href = destination;
+      link.className = 'history-target';
       link.setAttribute('data-history-request-id', item.id);
-      link.textContent = item.displayTarget;
-      link.setAttribute(
-        'aria-label',
-        `Restore unresolved request ${shortRequestId(item.id)}, attempt ${item.attemptCount}`,
-      );
+
+
+      const targetLabel = document.createElement('span');
+      targetLabel.className = 'history-target-label';
+      targetLabel.textContent = 'FAILED REQUEST';
+
+      const targetValue = document.createElement('span');
+      targetValue.className = 'history-target-value';
+      targetValue.textContent = item.displayTarget;
+      targetValue.title = item.displayTarget;
+
+      const restore = document.createElement('span');
+      restore.className = 'history-restore';
+      restore.textContent = 'RESTORE →';
+
+      link.append(targetLabel, targetValue, restore);
       listItem.append(link);
     } else {
       const unavailable = document.createElement('span');
-      unavailable.textContent = item.displayTarget;
-      unavailable.setAttribute('aria-label', 'Stored request cannot be restored from history');
+      unavailable.className = 'history-target history-target--unavailable';
+
+
+      const targetLabel = document.createElement('span');
+      targetLabel.className = 'history-target-label';
+      targetLabel.textContent = 'FAILED REQUEST';
+
+      const targetValue = document.createElement('span');
+      targetValue.className = 'history-target-value';
+      targetValue.textContent = item.displayTarget;
+      targetValue.title = item.displayTarget;
+
+      const unavailableState = document.createElement('span');
+      unavailableState.className = 'history-restore';
+      unavailableState.textContent = 'ROUTE UNAVAILABLE';
+
+      unavailable.append(targetLabel, targetValue, unavailableState);
       listItem.append(unavailable);
     }
 
-    const meta = document.createElement('small');
-    meta.className = 'history-meta';
-    meta.textContent = `${shortRequestId(item.id)} · Attempt ${String(item.attemptCount).padStart(2, '0')}`;
-    listItem.append(meta);
-
     historyList.append(listItem);
+  }
+}
+
+function selectedDestination(): DestinationValue {
+  const selected = routingForm?.querySelector<HTMLInputElement>('input[name="destination"]:checked');
+  return selected?.value === 'home' ? 'home' : 'current';
+}
+
+function commitDestinationFromCarriage(destination: DestinationValue): void {
+  const input = routingForm?.querySelector<HTMLInputElement>(
+    `input[name="destination"][value="${destination}"]`,
+  );
+  if (!input) return;
+
+  if (!input.checked) {
+    input.checked = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+
+  motion.syncDestination(destination);
+}
+
+async function loadMotion(returned: boolean): Promise<void> {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.dataset.motion = 'reduced';
+    document.documentElement.removeAttribute('data-return-pending');
+    return;
+  }
+
+  try {
+    const { createMotionSystem } = await import('./motion/motion-system');
+    motion = createMotionSystem(
+      {
+        requestObject,
+        memoryShadow,
+        destinationCarriage,
+        detentTrack,
+        sendButton,
+        stateLabel,
+        attemptCount,
+      },
+      commitDestinationFromCarriage,
+    );
+    motion.syncDestination(selectedDestination(), true);
+    motion.playEntry(returned);
+  } catch {
+    document.documentElement.dataset.motion = 'fallback';
+    document.documentElement.removeAttribute('data-return-pending');
   }
 }
 
 function announce(message: string): void {
   if (liveStatus) liveStatus.textContent = message;
 }
-

@@ -3,28 +3,90 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0e0c" />
     <title>The Unresolved Room — Home</title>
-    <style>
-      :root { font-family: system-ui, sans-serif; color-scheme: dark; background: #111; color: #f2efe8; }
-      body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 1.5rem; }
-      main { max-width: 42rem; }
-      code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-      a { color: inherit; }
-      #resolution-receipt { border: 1px solid currentColor; padding: 1rem; }
-    </style>
+    <script>
+      (() => {
+        try {
+          const raw = sessionStorage.getItem('unresolved-room:v1:resolution-intent');
+          if (!raw) return;
+
+          const intent = JSON.parse(raw);
+          const age = Date.now() - intent.issuedAt;
+          if (
+            intent.version === 1 &&
+            typeof intent.requestId === 'string' &&
+            intent.requestId.length >= 8 &&
+            intent.requestId.length <= 128 &&
+            age >= -5000 &&
+            age <= 600000
+          ) {
+            const compact = intent.requestId
+              .replace(/[^a-zA-Z0-9]/g, '')
+              .slice(0, 10)
+              .toUpperCase();
+
+            document.documentElement.dataset.deliveryPending = 'true';
+            document.documentElement.dataset.deliveryPendingId = `UR-${compact || 'UNKNOWN'}`;
+          }
+        } catch {
+          // Generic Home remains safe when transient storage is malformed.
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/styles/home.css" />
   </head>
   <body>
-    <main>
-      <p>THE UNRESOLVED ROOM</p>
-      <h1>Home exists.</h1>
-      <p id="resolution-receipt" hidden>
-        <strong>REQUEST DELIVERED</strong><br />
-        <span id="resolution-request-id"></span> reached Home and is no longer unresolved.
-      </p>
-      <p>This page remains intentionally small. The 404 is the product.</p>
-      <p><a href="/proof-this-route-does-not-exist">Open a deliberately missing route</a></p>
+    <main class="home-shell">
+      <section class="home-panel" aria-labelledby="home-title">
+        <header class="home-header">
+          <span>THE UNRESOLVED ROOM</span>
+          <span>VALID DESTINATION / HOME</span>
+        </header>
+
+        <div class="home-body">
+          <section id="resolution-receipt" class="delivery-receipt" hidden aria-labelledby="delivery-title">
+            <div class="delivery-stripe" aria-hidden="true"></div>
+            <div class="delivery-content">
+              <p class="delivery-kicker">DESTINATION CONFIRMED</p>
+              <h2 id="delivery-title">REQUEST DELIVERED</h2>
+
+              <dl class="delivery-grid">
+                <div>
+                  <dt>IDENTITY</dt>
+                  <dd id="resolution-request-id">CONFIRMING…</dd>
+                </div>
+                <div>
+                  <dt>DESTINATION</dt>
+                  <dd>HOME /</dd>
+                </div>
+              </dl>
+
+              <p class="delivery-note">Unresolved register cleared. This request no longer remains in the room.</p>
+            </div>
+          </section>
+
+          <script>
+            (() => {
+              const pendingId = document.documentElement.dataset.deliveryPendingId;
+              const target = document.getElementById('resolution-request-id');
+              if (pendingId && target) target.textContent = pendingId;
+            })();
+          </script>
+
+          <div class="home-intro">
+            <h1 id="home-title">Home.</h1>
+            <p>This route exists. The request had somewhere valid to go.</p>
+          </div>
+
+          <nav class="home-actions" aria-label="Home actions">
+            <a href="/proof-another-missing-route">Create another unresolved request</a>
+          </nav>
+        </div>
+      </section>
     </main>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -3,75 +3,200 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0e0c" />
     <title>Request Not Found — The Unresolved Room</title>
-    <style>
-      :root { font-family: system-ui, sans-serif; color-scheme: dark; background: #111; color: #f2efe8; }
-      body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 1.5rem; }
-      main { width: min(100%, 48rem); }
-      #request-object { border: 1px solid currentColor; padding: 1.25rem; margin-block: 1rem; }
-      code { display: block; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-      fieldset { margin-top: 1rem; }
-      label { display: block; margin-block: .55rem; }
-      nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-      a, button { font: inherit; min-height: 44px; padding: .65rem .9rem; }
-      a { color: inherit; }
-      .meta { display: flex; flex-wrap: wrap; gap: 1rem; }
-      #unresolved-history { margin-block: 1.5rem; }
-      #unresolved-list { padding-inline-start: 1.25rem; }
-      #unresolved-list li { margin-block: .75rem; }
-      #unresolved-list a { display: inline-block; overflow-wrap: anywhere; }
-      .history-meta { display: block; margin-top: .25rem; }
-    </style>
+    <script>
+      (() => {
+        try {
+          const raw = sessionStorage.getItem('unresolved-room:v1:replay-intent');
+          if (!raw) return;
+          const intent = JSON.parse(raw);
+          const value = `${location.pathname}${location.search}${location.hash}`;
+          let h1 = 0x811c9dc5;
+          let h2 = 0x9e3779b9;
+          for (let index = 0; index < value.length; index += 1) {
+            const code = value.charCodeAt(index);
+            h1 = Math.imul(h1 ^ code, 0x01000193);
+            h2 = Math.imul(h2 ^ (code + index), 0x85ebca6b);
+          }
+          const key = `t-${(h1 >>> 0).toString(36)}-${(h2 >>> 0).toString(36)}-${value.length.toString(36)}`;
+          const age = Date.now() - intent.issuedAt;
+          if (
+            intent.version === 1 &&
+            intent.targetKey === key &&
+            age >= -5000 &&
+            age <= 600000
+          ) {
+            document.documentElement.dataset.returnPending = 'true';
+          }
+        } catch {
+          // First paint remains usable even when transient storage is malformed.
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/styles/404.css" />
   </head>
   <body>
-    <main aria-labelledby="missing-title">
-      <p>THE UNRESOLVED ROOM</p>
-      <h1 id="missing-title">REQUEST NOT FOUND</h1>
-      <p>This address had nowhere to go.</p>
-
-      <section id="request-object" data-state="unresolved" aria-labelledby="request-heading">
-        <p id="state-label"><strong>UNRESOLVED</strong></p>
-        <h2 id="request-heading">Your failed request</h2>
-        <code id="failed-request">Loading current address…</code>
-
-        <div class="meta" aria-label="Request registration">
-          <p>Request <strong id="request-id">Registering…</strong></p>
-          <p>Attempt <strong id="attempt-count">01</strong></p>
+    <div class="room-shell">
+      <header class="room-header">
+        <div class="room-registration">
+          <span class="registration-kicker">WEB FACILITY / UNRESOLVED INTAKE</span>
+          <strong>THE UNRESOLVED ROOM</strong>
         </div>
 
-        <form id="routing-form">
-          <fieldset>
-            <legend><strong>SEND TO</strong></legend>
-            <label>
-              <input type="radio" name="destination" value="current" checked />
-              THIS ADDRESS
-            </label>
-            <label>
-              <input type="radio" name="destination" value="home" />
-              HOME /
-            </label>
-          </fieldset>
-          <p><button type="submit">SEND AGAIN</button></p>
-        </form>
-      </section>
+        <p class="room-law">NOTHING UNRESOLVED DISAPPEARS.</p>
 
-      <section id="unresolved-history" aria-labelledby="unresolved-history-heading">
-        <h2 id="unresolved-history-heading">Unresolved requests</h2>
-        <p>Unresolved items remain here.</p>
-        <p id="history-empty">No other unresolved requests.</p>
-        <ul id="unresolved-list"></ul>
-      </section>
+        <nav class="escape-rail" aria-label="404 recovery">
+          <a href="/">Home</a>
+          <button id="back-button" type="button">Back</button>
+        </nav>
+      </header>
 
-      <p id="live-status" role="status" aria-live="polite"></p>
+      <main class="room-grid" aria-labelledby="missing-title">
+        <section class="active-zone">
+          <header class="failure-heading">
+            <div>
+              <p class="failure-code">HTTP 404 / INTAKE FAILURE</p>
+              <h1 id="missing-title">REQUEST NOT FOUND</h1>
+            </div>
+            <p>This address had nowhere to go.</p>
+          </header>
 
-      <nav aria-label="404 recovery">
-        <a href="/">Home</a>
-        <button id="back-button" type="button">Back</button>
-      </nav>
+          <div class="request-bay" aria-label="Unresolved request cradle">
+            <div class="bay-rail bay-rail--top" aria-hidden="true">
+              <span>CRADLE 01</span>
+              <span>ACTIVE INTAKE</span>
+            </div>
 
-      <p><small>N4 semantic interaction proof surface — keyboard and real request selection before championship art.</small></p>
-    </main>
+            <div id="memory-shadow" class="memory-shadow" aria-hidden="true">
+              <span>REGISTERED OUTLINE</span>
+              <span>UR / HOLD</span>
+            </div>
+
+            <section
+              id="request-object"
+              class="request-carrier"
+              data-state="unresolved"
+              data-navigation-state="idle"
+              aria-labelledby="request-heading"
+            >
+              <div class="carrier-spine" aria-hidden="true">
+                <span class="spine-mark">UR</span>
+                <span class="spine-code">404</span>
+                <span class="spine-index">01</span>
+              </div>
+
+              <div class="carrier-surface">
+                <header class="carrier-header">
+                  <div>
+                    <p id="state-label" class="state-seal"><strong>UNRESOLVED</strong></p>
+                    <p class="carrier-classification">REGISTERED FAILURE</p>
+                  </div>
+                  <span class="carrier-indicator" aria-hidden="true"></span>
+                </header>
+
+                <div class="request-copy">
+                  <h2 id="request-heading">Your failed request</h2>
+                  <p class="request-instruction">The room is holding the exact address that failed.</p>
+                </div>
+
+                <div class="target-window">
+                  <span class="equipment-label">REQUEST TARGET</span>
+                  <code id="failed-request">Loading current address…</code>
+                </div>
+
+                <dl class="request-meta" aria-label="Request registration">
+                  <div>
+                    <dt>IDENTITY</dt>
+                    <dd id="request-id">Registering…</dd>
+                  </div>
+                  <div>
+                    <dt>ATTEMPT</dt>
+                    <dd id="attempt-count">01</dd>
+                  </div>
+                </dl>
+
+                <form id="routing-form">
+                  <fieldset class="destination-module">
+                    <legend>SEND TO</legend>
+
+                    <div id="destination-track" class="detent-track" aria-hidden="true">
+                      <span class="detent-notch detent-notch--current"></span>
+                      <span class="detent-notch detent-notch--home"></span>
+                      <span id="destination-carriage" class="destination-carriage">
+                        <span class="carriage-grip" aria-hidden="true"></span>
+                        <span>ROUTE</span>
+                      </span>
+                    </div>
+
+                    <div class="destination-options">
+                      <label class="destination-option">
+                        <input type="radio" name="destination" value="current" checked />
+                        <span class="destination-number" aria-hidden="true">01</span>
+                        <span>
+                          <strong>THIS ADDRESS</strong>
+                          <small>Return it unchanged</small>
+                        </span>
+                      </label>
+
+                      <label class="destination-option">
+                        <input type="radio" name="destination" value="home" />
+                        <span class="destination-number" aria-hidden="true">02</span>
+                        <span>
+                          <strong>HOME /</strong>
+                          <small>Give it somewhere valid</small>
+                        </span>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <button id="send-again" class="send-actuator" type="submit">
+                    <span class="actuator-lamp" aria-hidden="true"></span>
+                    <span>SEND AGAIN</span>
+                    <span class="actuator-chevron" aria-hidden="true">→</span>
+                  </button>
+                </form>
+              </div>
+            </section>
+
+            <div class="bay-floor" aria-hidden="true">
+              <span>UNRESOLVED ITEM MUST REMAIN REGISTERED</span>
+              <span>DO NOT DISCARD</span>
+            </div>
+          </div>
+
+          <p id="live-status" class="sr-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <aside
+          id="unresolved-history"
+          class="request-rack"
+          data-empty="true"
+          aria-labelledby="unresolved-history-heading"
+        >
+          <div class="rack-header">
+            <span class="rack-index" aria-hidden="true">RACK / 04</span>
+            <h2 id="unresolved-history-heading">Unresolved requests</h2>
+            <p>Unresolved items remain here.</p>
+          </div>
+
+          <p id="history-empty" class="rack-empty">No other unresolved requests.</p>
+          <ul id="unresolved-list" class="rack-list"></ul>
+
+          <div class="rack-rule" aria-hidden="true">
+            <span>CAPACITY 04</span>
+            <span>LOCAL REGISTER</span>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="room-footer">
+        <span>THE ROOM RETAINS FAILED REQUESTS UNTIL THEY REACH A VALID DESTINATION.</span>
+        <span class="room-status"><i aria-hidden="true"></i> INTAKE ACTIVE</span>
+      </footer>
+    </div>
+
     <script type="module" src="/src/404.ts"></script>
   </body>
 </html>
