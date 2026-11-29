@@ -264,6 +264,7 @@ function commitDestinationFromCarriage(destination: DestinationValue): void {
 async function loadMotion(returned: boolean): Promise<void> {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.dataset.motion = 'reduced';
+    document.documentElement.dataset.motionReady = 'true';
     document.documentElement.removeAttribute('data-return-pending');
     return;
   }
@@ -282,10 +283,17 @@ async function loadMotion(returned: boolean): Promise<void> {
       },
       commitDestinationFromCarriage,
     );
+
+    // createMotionSystem binds the physical carriage listeners synchronously.
+    // Publish an explicit readiness boundary so production interaction proofs
+    // never race the dynamically imported motion module.
+    document.documentElement.dataset.motionReady = 'true';
+
     motion.syncDestination(selectedDestination(), true);
     motion.playEntry(returned);
   } catch {
     document.documentElement.dataset.motion = 'fallback';
+    document.documentElement.dataset.motionReady = 'fallback';
     document.documentElement.removeAttribute('data-return-pending');
   }
 }

@@ -20,6 +20,10 @@ test('pointer-dragging the physical routing carriage commits the native HOME rad
   const response = await page.goto(`/e2e-${nonce}/missing`, { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(404);
 
+  // Production loads the motion module dynamically. Wait until the product
+  // explicitly confirms that pointer listeners are bound before dragging.
+  await expect(page.locator('html')).toHaveAttribute('data-motion-ready', 'true');
+
   const carriage = page.locator('#destination-carriage');
   const track = page.locator('#destination-track');
   const carriageBox = await carriage.boundingBox();

@@ -5,8 +5,22 @@ test('keyboard alone completes the visible recovery loop', async ({ page }) => {
   const response = await page.goto(`/e2e-${nonce}/missing`, { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(404);
 
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('THIS ADDRESS')).toBeFocused();
+  // Home and Back are intentionally earlier keyboard stops. Traverse only
+  // with Tab until the routing radio is reached instead of assuming it is the
+  // first focusable control on the page.
+  const currentDestination = page.getByLabel('THIS ADDRESS');
+  let reachedCurrentDestination = false;
+
+  for (let index = 0; index < 8; index += 1) {
+    await page.keyboard.press('Tab');
+    reachedCurrentDestination = await currentDestination.evaluate(
+      (element) => document.activeElement === element,
+    );
+    if (reachedCurrentDestination) break;
+  }
+
+  expect(reachedCurrentDestination).toBe(true);
+  await expect(currentDestination).toBeFocused();
 
   await page.keyboard.press('ArrowDown');
   await expect(page.getByLabel('HOME /')).toBeChecked();
@@ -37,7 +51,7 @@ test('an older unresolved request can be restored without fabricating an attempt
   const secondResponse = await page.goto(secondPath, { waitUntil: 'domcontentloaded' });
   expect(secondResponse?.status()).toBe(404);
 
-  const restoreLink = page.locator(`[data-history-request-id="${firstId}"]`);
+  const restoreLink = page.locator(`a.history-target[data-history-request-id="${firstId}"]`);
   await expect(restoreLink).toBeVisible();
 
   const restoreNavigation = page.waitForNavigation({ waitUntil: 'domcontentloaded' });
