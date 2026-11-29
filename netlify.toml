@@ -1,0 +1,6 @@
+[build]
+command = "npm run build"
+publish = "dist"
+
+# Intentionally no catch-all rewrite to the home document.
+# Netlify should use dist/404.html as its native unmatched-route 404 handler.

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Request Not Found — The Unresolved Room</title>
+    <style>
+      :root { font-family: system-ui, sans-serif; color-scheme: dark; background: #111; color: #f2efe8; }
+      body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 1.5rem; }
+      main { width: min(100%, 46rem); }
+      code { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+      nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+      a, button { font: inherit; min-height: 44px; padding: .65rem .9rem; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <main aria-labelledby="missing-title">
+      <p>THE UNRESOLVED ROOM</p>
+      <h1 id="missing-title">REQUEST NOT FOUND</h1>
+      <p>This address had nowhere to go.</p>
+      <p>Failed request: <code id="failed-request">Loading current address…</code></p>
+      <nav aria-label="404 recovery">
+        <a href="/">Home</a>
+        <button id="back-button" type="button">Back</button>
+      </nav>
+      <p><small>N1/N2 proof surface — championship interaction intentionally not built yet.</small></p>
+    </main>
+    <script type="module" src="/src/404.ts"></script>
+  </body>
+</html>
