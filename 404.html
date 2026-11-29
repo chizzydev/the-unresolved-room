@@ -8,11 +8,15 @@
     <style>
       :root { font-family: system-ui, sans-serif; color-scheme: dark; background: #111; color: #f2efe8; }
       body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 1.5rem; }
-      main { width: min(100%, 46rem); }
-      code { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+      main { width: min(100%, 48rem); }
+      #request-object { border: 1px solid currentColor; padding: 1.25rem; margin-block: 1rem; }
+      code { display: block; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+      fieldset { margin-top: 1rem; }
+      label { display: block; margin-block: .55rem; }
       nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
       a, button { font: inherit; min-height: 44px; padding: .65rem .9rem; }
       a { color: inherit; }
+      .meta { display: flex; flex-wrap: wrap; gap: 1rem; }
     </style>
   </head>
   <body>
@@ -20,12 +24,41 @@
       <p>THE UNRESOLVED ROOM</p>
       <h1 id="missing-title">REQUEST NOT FOUND</h1>
       <p>This address had nowhere to go.</p>
-      <p>Failed request: <code id="failed-request">Loading current address…</code></p>
+
+      <section id="request-object" data-state="unresolved" aria-labelledby="request-heading">
+        <p id="state-label"><strong>UNRESOLVED</strong></p>
+        <h2 id="request-heading">Your failed request</h2>
+        <code id="failed-request">Loading current address…</code>
+
+        <div class="meta" aria-label="Request registration">
+          <p>Request <strong id="request-id">Registering…</strong></p>
+          <p>Attempt <strong id="attempt-count">01</strong></p>
+        </div>
+
+        <form id="routing-form">
+          <fieldset>
+            <legend><strong>SEND TO</strong></legend>
+            <label>
+              <input type="radio" name="destination" value="current" checked />
+              THIS ADDRESS
+            </label>
+            <label>
+              <input type="radio" name="destination" value="home" />
+              HOME /
+            </label>
+          </fieldset>
+          <p><button type="submit">SEND AGAIN</button></p>
+        </form>
+      </section>
+
+      <p id="live-status" role="status" aria-live="polite"></p>
+
       <nav aria-label="404 recovery">
         <a href="/">Home</a>
         <button id="back-button" type="button">Back</button>
       </nav>
-      <p><small>N1/N2 proof surface — championship interaction intentionally not built yet.</small></p>
+
+      <p><small>N3 system proof surface — real lifecycle first; championship art and motion intentionally deferred.</small></p>
     </main>
     <script type="module" src="/src/404.ts"></script>
   </body>

@@ -11,13 +11,18 @@
       main { max-width: 42rem; }
       code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
       a { color: inherit; }
+      #resolution-receipt { border: 1px solid currentColor; padding: 1rem; }
     </style>
   </head>
   <body>
     <main>
       <p>THE UNRESOLVED ROOM</p>
       <h1>Home exists.</h1>
-      <p>This page is intentionally plain while we prove the deployment contract.</p>
+      <p id="resolution-receipt" hidden>
+        <strong>REQUEST DELIVERED</strong><br />
+        <span id="resolution-request-id"></span> reached Home and is no longer unresolved.
+      </p>
+      <p>This page remains intentionally small. The 404 is the product.</p>
       <p><a href="/proof-this-route-does-not-exist">Open a deliberately missing route</a></p>
     </main>
     <script type="module" src="/src/main.ts"></script>
