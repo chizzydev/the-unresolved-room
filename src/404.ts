@@ -26,6 +26,11 @@ const memoryShadow = document.querySelector<HTMLElement>('#memory-shadow');
 const destinationCarriage = document.querySelector<HTMLElement>('#destination-carriage');
 const detentTrack = document.querySelector<HTMLElement>('#destination-track');
 const sendButton = document.querySelector<HTMLButtonElement>('#send-again');
+const aftercareProtocol = document.querySelector<HTMLElement>('#aftercare-protocol');
+const aftercareKicker = document.querySelector<HTMLElement>('#aftercare-kicker');
+const aftercareTitle = document.querySelector<HTMLElement>('#aftercare-title');
+const aftercareMessage = document.querySelector<HTMLElement>('#aftercare-message');
+const aftercareState = document.querySelector<HTMLElement>('#aftercare-state');
 
 const noMotion: MotionController = {
   syncDestination: () => undefined,
@@ -81,6 +86,7 @@ if (replayIntent) {
 unresolved = upsertUnresolved(localStore, record);
 render(record, returnedFromReplay);
 renderHistory(unresolved, record.id);
+renderAftercare(record, returnedFromReplay);
 void loadMotion(returnedFromReplay);
 
 routingForm?.addEventListener('submit', async (event) => {
@@ -239,6 +245,73 @@ function renderHistory(records: RequestRecord[], currentId: string): void {
 
     historyList.append(listItem);
   }
+}
+
+function renderAftercare(current: RequestRecord, returned: boolean): void {
+  if (!aftercareProtocol || !requestObject) return;
+
+  if (current.attemptCount < 2) {
+    aftercareProtocol.hidden = true;
+    aftercareProtocol.removeAttribute('data-phase');
+    aftercareProtocol.removeAttribute('data-aftercare-mode');
+    requestObject.removeAttribute('data-aftercare');
+    return;
+  }
+
+  const mode = current.attemptCount >= 3 ? 'returned' : 'authorized';
+  requestObject.dataset.aftercare = mode;
+  aftercareProtocol.dataset.aftercareMode = mode;
+
+  if (mode === 'returned') {
+    if (aftercareKicker) {
+      aftercareKicker.textContent = `ATTEMPT ${String(current.attemptCount).padStart(2, '0')} / AFTERCARE RETURN`;
+    }
+    if (aftercareTitle) aftercareTitle.textContent = 'UNFINISHED REFRESHMENT RETURNED.';
+    if (aftercareMessage) aftercareMessage.textContent = 'YOU LEFT THIS. THE REQUEST DID NOT.';
+    if (aftercareState) aftercareState.textContent = 'RETURNED TO HOLDER / STILL UNRESOLVED';
+  } else {
+    if (aftercareKicker) aftercareKicker.textContent = 'ATTEMPT 02 / EXPOSURE LIMIT';
+    if (aftercareTitle) aftercareTitle.textContent = 'REFRESHMENT AUTHORIZED.';
+    if (aftercareMessage) {
+      aftercareMessage.textContent = 'HAVE A DRINK. THE REQUEST WILL STILL BE HERE.';
+    }
+    if (aftercareState) aftercareState.textContent = 'FACILITY AFTERCARE / ACTIVE';
+  }
+
+  // Restoring or refreshing an already-returned request should preserve the
+  // aftercare state without replaying the theatrical issuance event.
+  if (!returned) {
+    aftercareProtocol.hidden = true;
+    return;
+  }
+
+  aftercareProtocol.hidden = false;
+  aftercareProtocol.dataset.phase = 'armed';
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealDelay = reducedMotion ? 0 : 640;
+  const visibleDuration = reducedMotion ? 2600 : 3200;
+
+  window.setTimeout(() => {
+    if (!aftercareProtocol) return;
+    aftercareProtocol.dataset.phase = 'active';
+    announce(
+      mode === 'returned'
+        ? 'Aftercare return. Unfinished refreshment returned to holder.'
+        : 'Aftercare protocol. Refreshment authorized. Have a drink. The request will still be here.',
+    );
+  }, revealDelay);
+
+  window.setTimeout(() => {
+    if (!aftercareProtocol) return;
+    aftercareProtocol.dataset.phase = 'departing';
+
+    window.setTimeout(() => {
+      if (!aftercareProtocol) return;
+      aftercareProtocol.hidden = true;
+      aftercareProtocol.removeAttribute('data-phase');
+    }, reducedMotion ? 0 : 240);
+  }, revealDelay + visibleDuration);
 }
 
 function selectedDestination(): DestinationValue {
