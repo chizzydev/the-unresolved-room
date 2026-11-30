@@ -44,7 +44,9 @@ for (const width of [1440,390,360]) {
     await expect.poll(async()=>Math.abs((await drawer.boundingBox())!.x-before.x)).toBeLessThan(1);
     expect(await page.evaluate(()=>document.body.scrollWidth<=innerWidth)).toBe(true);
     await expect(page.locator('#attempt-count')).toHaveText('01');
+    await expect(page.getByRole('group', {name:'Unresolved request cradle', exact:true})).toBeVisible();
     const result=await new AxeBuilder({page}).analyze();
+    expect(result.incomplete.filter(v=>v.id==='aria-prohibited-attr')).toEqual([]);
     expect(result.violations.filter(v=>v.impact==='serious'||v.impact==='critical')).toEqual([]);
   });
 }
