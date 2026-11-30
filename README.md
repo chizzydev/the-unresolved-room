@@ -68,6 +68,24 @@ real 200 · REQUEST DELIVERED
 
 ---
 
+## Prefer typing different wrong URLs? The room notices.
+
+The room also reacts when you explore by typing unrelated missing addresses. You can discover aftercare without pressing **SEND AGAIN** first.
+
+| Distinct addresses still unresolved in this browser | The room's response |
+| --- | --- |
+| **2** | **Different address. Same room.** Refreshment is authorized. |
+| **3–4** | **Changing the address did not release the others.** Refreshment is still waiting. |
+| **5+** | **Extended stay recorded.** The room has found a guest. |
+
+The response appears in the request receipt above the recovery controls, with the aftercare shelf below. Every new address still has its own identity and **Attempt 01**. Reloading or restoring it adds no invented request or attempt; successful delivery removes that request from the register.
+
+<p align="center">
+  <img src="docs/images/typed-discovery.png" alt="Five distinct missing addresses retained at Attempt 01, with the facility register and extended-stay aftercare response" width="100%">
+</p>
+
+---
+
 ## The first surprise happens before the second request
 
 The room does not make you wait for an Easter egg.
@@ -95,7 +113,7 @@ The room can remember:
 - older unresolved requests that can be restored;
 - whether a refreshment is on the shelf, held by the visitor, or returned unfinished.
 
-On Attempt 02, the room authorizes refreshment without covering the recovery controls.
+On Attempt 02—or once two distinct addresses remain unresolved—the room authorizes refreshment without covering the recovery controls.
 
 <p align="center">
   <img src="docs/images/aftercare-authorized.png" alt="Attempt 02 with the retained aftercare shelf and refreshment controls" width="100%">
@@ -142,7 +160,7 @@ The Haunted world is implemented as **product behavior**, not Halloween decorati
 | Nothing unresolved disappears. | Valid failed requests persist locally until resolved, subject to browser storage availability and clearing. |
 | The room will not discard unresolved property. | The disposal interaction records a refusal without incrementing the HTTP attempt count. |
 | The same item can return. | Replaying the same missing URL performs a real navigation and preserves request identity. |
-| The room has procedures for people who stay lost. | Attempt 02 authorizes aftercare; the shelf persists and remains interactive. |
+| The room has procedures for people who stay lost. | Attempt 02 or two retained addresses authorize aftercare; continued address exploration changes its response. |
 | Unfinished things come back too. | Attempt 03+ displays unfinished refreshment; taking the cup controls its actual custody. |
 | The room eventually releases resolved property. | Successful navigation clears the request and can release actual carried personal effects. |
 
@@ -265,7 +283,7 @@ The product deliberately avoids heavy media:
 - CSS-drawn physical objects;
 - system font stacks.
 
-In the final local production-build lab, the application payload was approximately **32.4 KB gzip** for the custom 404 HTML plus its compiled JS/CSS assets (about **29.3 KB** for JS/CSS alone). A throttled 390px mobile sample at 1.6 Mbps / 150 ms latency / 4× CPU slowdown observed FCP/LCP around one second. Those are local lab samples, not production field metrics.
+In the final local production-build lab, the application payload was approximately **32.9 KB gzip** for the custom 404 HTML plus its compiled JS/CSS assets (about **29.7 KB** for JS/CSS alone). A throttled 390px mobile sample at 1.6 Mbps / 150 ms latency / 4× CPU slowdown observed FCP/LCP around one second. Those are local lab samples, not production field metrics.
 
 ---
 
@@ -308,7 +326,7 @@ The build verifier requires both production documents and their compiled assets.
 npm test
 ```
 
-Final candidate: **17/17 passed**.
+Final candidate: **21/21 passed**.
 
 ### Chromium against a fresh production build
 
@@ -317,7 +335,7 @@ npx playwright install chromium
 npx playwright test --config=playwright.build.config.ts
 ```
 
-Final candidate: **62/62 passed**.
+Final candidate: **69/69 passed**.
 
 ### Core WebKit acceptance
 
@@ -332,11 +350,12 @@ npx playwright test \
   tests/e2e/retention.spec.ts \
   tests/e2e/routing-fallback.spec.ts \
   tests/e2e/semantic-interaction.spec.ts \
+  tests/e2e/typed-discovery.spec.ts \
   --config=playwright.build.config.ts \
   --browser=webkit
 ```
 
-Final candidate: **21/21 passed**.
+Final candidate: **28/28 passed**.
 
 The test suite covers request continuity, real recovery, disposal resistance, retained refusal, cup custody, unfinished return, historical restoration, keyboard flow, reduced motion, mobile containment, animation failure, fresh-tab recovery and accessibility checks.
 
@@ -357,6 +376,7 @@ src/
     document-lifecycle.ts
     request-model.ts
     request-store.ts
+    room-exposure.ts
   motion/
     motion-system.ts
     retention-control.ts

@@ -20,7 +20,8 @@ This file records the release candidate and its verification boundary.
 - Attempt count increments only when a matching one-shot SEND AGAIN intent reaches the custom 404 document; ordinary reloads/restores do not increment it.
 - **DISCARD / PULL** records a physical refusal without inventing an attempt.
 - refusal state persists on the request.
-- Attempt 02 authorizes retained aftercare.
+- Attempt 02 or two distinct unresolved addresses authorize retained aftercare.
+- Typing three and five distinct unresolved addresses escalates the facility response without changing per-request attempts.
 - the visitor can take or return the cup.
 - Attempt 03+ displays unfinished refreshment regardless of prior taking; current cup custody determines personal effects on Home.
 - selecting **HOME /** performs a real successful navigation.
@@ -50,10 +51,10 @@ Release gates reproduced on the integration branch on 30 November 2026:
 
 | Gate | Result |
 | --- | --- |
-| Unit tests | **17/17 PASS** |
+| Unit tests | **21/21 PASS** |
 | Production build | **PASS** |
-| Chromium production-build suite | **62/62 PASS** |
-| WebKit core acceptance | **21/21 PASS** |
+| Chromium production-build suite | **69/69 PASS** |
+| WebKit core acceptance | **28/28 PASS** |
 | Git whitespace check | **PASS** |
 
 The fresh production-build browser fixture uses `playwright.build.config.ts` and `scripts/serve-build.mjs`.

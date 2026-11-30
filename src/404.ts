@@ -12,6 +12,7 @@ import {
 import { consumeReplayIntent, writeReplayIntent, writeResolutionIntent } from './domain/navigation-intent';
 import { findById, findByTargetKey, loadUnresolved, safeStorage, upsertUnresolved } from './domain/request-store';
 import { readCurrentRequestTarget } from './domain/url-model';
+import { readRoomExposure } from './domain/room-exposure';
 import type { DestinationValue, MotionController } from './motion/motion-system';
 
 const requestObject = document.querySelector<HTMLElement>('#request-object');
@@ -35,6 +36,7 @@ const aftercareKicker = document.querySelector<HTMLElement>('#aftercare-kicker')
 const aftercareTitle = document.querySelector<HTMLElement>('#aftercare-title');
 const aftercareMessage = document.querySelector<HTMLElement>('#aftercare-message');
 const aftercareState = document.querySelector<HTMLElement>('#aftercare-state');
+const roomSummary = document.querySelector<HTMLElement>('.failure-heading > p');
 
 let syncRoutingWithoutMotion: (destination: DestinationValue) => void = () => undefined;
 const noMotion: MotionController = {
@@ -114,6 +116,9 @@ if (retentionStage && retentionDrawer && requestRelease && retentionMessage && r
     return count;
   });
 }
+
+
+renderRoomNotice();
 
 routingForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -300,7 +305,8 @@ function renderHistory(records: RequestRecord[], currentId: string): void {
 function renderAftercare(current: RequestRecord, returned: boolean): void {
   if (!aftercareProtocol || !requestObject) return;
 
-  if (current.attemptCount < 2) {
+  const room = readRoomExposure(current, unresolved);
+  if (!room.aftercareAvailable) {
     aftercareProtocol.hidden = true;
     aftercareProtocol.removeAttribute('data-phase');
     aftercareProtocol.removeAttribute('data-aftercare-mode');
@@ -320,10 +326,19 @@ function renderAftercare(current: RequestRecord, returned: boolean): void {
     if (aftercareMessage) aftercareMessage.textContent = 'YOU LEFT THIS. THE REQUEST DID NOT.';
     if (aftercareState) aftercareState.textContent = 'RETURNED TO HOLDER / STILL UNRESOLVED';
   } else {
-    if (aftercareKicker) aftercareKicker.textContent = 'ATTEMPT 02 / EXPOSURE LIMIT';
-    if (aftercareTitle) aftercareTitle.textContent = 'REFRESHMENT AUTHORIZED.';
+    const exploring = current.attemptCount < 2 && room.openRequestCount >= 2;
+    if (aftercareKicker) aftercareKicker.textContent = exploring
+      ? `ROOM EXPOSURE / ${String(room.openRequestCount).padStart(2, '0')} OPEN REQUESTS`
+      : current.attemptCount >= 2 ? 'ATTEMPT 02 / EXPOSURE LIMIT' : 'PERSONAL EFFECTS / CUP IN CUSTODY';
+    if (aftercareTitle) aftercareTitle.textContent = exploring && room.stage === 'extended'
+      ? 'EXTENDED STAY RECORDED.'
+      : exploring && room.stage === 'waiting' ? 'REFRESHMENT STILL WAITING.' : 'REFRESHMENT AUTHORIZED.';
     if (aftercareMessage) {
-      aftercareMessage.textContent = 'HAVE A DRINK. THE REQUEST WILL STILL BE HERE.';
+      aftercareMessage.textContent = exploring
+        ? room.stage === 'extended' ? 'YOU HAVE NOT FOUND AN EXIT. THE ROOM HAS FOUND A GUEST.'
+          : room.stage === 'waiting' ? 'THE ADDRESS CHANGED. THE OFFER DID NOT.'
+          : 'DIFFERENT ADDRESSES. SAME VISITOR. HAVE A DRINK.'
+        : 'HAVE A DRINK. THE REQUEST WILL STILL BE HERE.';
     }
     if (aftercareState) aftercareState.textContent = 'FACILITY AFTERCARE / ACTIVE';
   }
@@ -346,6 +361,23 @@ function renderCupState(): void {
   const button = document.querySelector<HTMLButtonElement>('#aftercare-take');
   if (button) button.textContent = taken ? 'Return cup' : 'Take cup';
   if (taken && aftercareState) aftercareState.textContent = 'CUP TAKEN. REQUEST STILL HERE.';
+  if (record.attemptCount < 2) {
+    const room = readRoomExposure(record, unresolved);
+    if (aftercareKicker) aftercareKicker.textContent = room.openRequestCount >= 2
+      ? `ROOM EXPOSURE / ${String(room.openRequestCount).padStart(2, '0')} OPEN REQUESTS`
+      : taken ? 'PERSONAL EFFECTS / CUP IN CUSTODY' : 'PERSONAL EFFECTS / RETURNED TO HOLDER';
+    if (aftercareTitle) aftercareTitle.textContent = taken ? 'REFRESHMENT IN YOUR CUSTODY.'
+      : room.stage === 'extended' ? 'EXTENDED STAY RECORDED.'
+      : room.stage === 'waiting' ? 'REFRESHMENT STILL WAITING.'
+      : room.stage === 'authorized' ? 'REFRESHMENT AUTHORIZED.' : 'REFRESHMENT RETURNED TO HOLDER.';
+    if (taken && aftercareMessage) aftercareMessage.textContent = 'YOU MAY CARRY THE CUP. THE REQUEST STILL NEEDS A DESTINATION.';
+    else if (aftercareMessage) aftercareMessage.textContent = room.stage === 'extended'
+      ? 'YOU HAVE NOT FOUND AN EXIT. THE ROOM HAS FOUND A GUEST.'
+      : room.stage === 'waiting' ? 'THE ADDRESS CHANGED. THE OFFER DID NOT.'
+      : room.stage === 'authorized' ? 'DIFFERENT ADDRESSES. SAME VISITOR. HAVE A DRINK.'
+      : 'THE CUP IS BACK. THE REQUEST IS STILL HERE.';
+  }
+  renderRoomNotice();
 }
 
 document.querySelector<HTMLButtonElement>('#aftercare-take')?.addEventListener('click', () => {
@@ -425,6 +457,24 @@ async function loadMotion(returned: boolean): Promise<void> {
     document.documentElement.dataset.motion = 'fallback';
     document.documentElement.dataset.motionReady = 'fallback';
     document.documentElement.removeAttribute('data-return-pending');
+  }
+}
+
+function renderRoomNotice(): void {
+  const room = readRoomExposure(record, unresolved);
+  if (room.openRequestCount < 2) return;
+  const response = room.stage === 'extended' ? 'The room has recorded your extended stay.'
+    : room.stage === 'waiting' ? 'Changing the address did not release the others.'
+    : 'Different address. Same room.';
+  if (roomSummary) roomSummary.textContent = `${room.openRequestCount} unresolved requests. ${response}`;
+  // A physical refusal receipt always takes precedence over the occupancy notice.
+  if (!record.disposalRefusals) {
+    const serial = document.querySelector<HTMLElement>('#retention-serial');
+    const message = document.querySelector<HTMLElement>('#retention-message');
+    if (serial) serial.textContent = `FACILITY REGISTER / ${String(room.openRequestCount).padStart(2, '0')} OPEN REQUESTS`;
+    const custody = record.refreshmentTakenAtAttempt === record.attemptCount
+      ? 'Cup custody is recorded below the controls.' : 'Refreshment is waiting below the controls.';
+    if (message) message.textContent = `${response} ${custody}`;
   }
 }
 

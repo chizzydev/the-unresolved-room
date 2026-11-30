@@ -6,10 +6,10 @@ This document records what the final pre-promotion candidate has actually demons
 
 | Gate | Result |
 | --- | --- |
-| Unit tests | **17/17 PASS** |
+| Unit tests | **21/21 PASS** |
 | Production build | **PASS** |
-| Chromium production-build browser suite | **62/62 PASS** |
-| WebKit core acceptance | **21/21 PASS** |
+| Chromium production-build browser suite | **69/69 PASS** |
+| WebKit core acceptance | **28/28 PASS** |
 | Git whitespace hygiene | **PASS** |
 
 The browser suites run against an fresh local production build, not the Vite development server.
@@ -19,6 +19,9 @@ The browser suites run against an fresh local production build, not the Vite dev
 The final test set covers:
 
 - native custom 404 rendering;
+- five directly typed distinct missing URLs, with no SEND AGAIN interaction, at 1440/390/360px in full and reduced motion;
+- occupancy-driven second/third/fifth-address discovery without fabricated per-request attempts;
+- custody-aware discovery copy and cup persistence across an ordinary reload;
 - same request identity across real retry navigation;
 - Attempt 01 → 02 → 03 continuity;
 - Home delivery;
@@ -75,11 +78,12 @@ npx playwright test \
   tests/e2e/retention.spec.ts \
   tests/e2e/routing-fallback.spec.ts \
   tests/e2e/semantic-interaction.spec.ts \
+  tests/e2e/typed-discovery.spec.ts \
   --config=playwright.build.config.ts \
   --browser=webkit
 ```
 
-Run browser engines sequentially or give them separate output directories. The build configuration excludes screenshot-export cases named `writes`; all 62 functional Chromium cases are included. WebKit runs the explicit 21-case subset above.
+Run browser engines sequentially or give them separate output directories. The build configuration excludes screenshot-export cases named `writes`; all 69 functional Chromium cases are included. WebKit runs the explicit 28-case subset above, including all seven typed-discovery cases.
 
 ## Real HTTP acceptance
 
@@ -146,11 +150,11 @@ Final-candidate local lab sample:
 - download: 1.6 Mbps;
 - latency: 150 ms;
 - CPU slowdown: 4×;
-- full-motion FCP/LCP: ~896 ms;
-- reduced-motion FCP: ~1012 ms;
-- max observed CLS: ~0.02;
-- custom 404 HTML plus compiled application JS/CSS: ~32.4 KB gzip;
-- compiled JS/CSS alone: ~29.3 KB gzip.
+- full-motion FCP/LCP: ~940 ms;
+- reduced-motion FCP: ~924 ms;
+- max observed CLS: ~0.011;
+- custom 404 HTML plus compiled application JS/CSS: ~32.9 KB gzip;
+- compiled JS/CSS alone: ~29.7 KB gzip.
 
 ### Boundary
 
@@ -162,7 +166,7 @@ They are **not** production field metrics and do not include CDN variability or 
 
 Chromium received the full final production-build suite.
 
-WebKit received the selected 21-case core acceptance suite.
+WebKit received the selected 28-case core acceptance suite.
 
 No claim is made that every test was executed in every browser engine, and no physical Safari/iPhone/Firefox matrix is claimed.
 

@@ -113,6 +113,12 @@ Keeps navigation/document state safe across normal reloads and browser history/B
 
 Consumed delivery/replay intents are not allowed to revive completed actions.
 
+### `src/domain/room-exposure.ts`
+
+Separates room occupancy from an individual request's retry count. The number of distinct retained target keys (including the active request) drives the typed-address discovery path. Two authorize aftercare, three change the waiting response, and five trigger the extended-stay acknowledgment. Counts reflect currently unresolved records, not lifetime visits. Reloads and historical restores do not create additional exposure.
+
+The facility receipt and heading acknowledge occupancy immediately, above the recovery controls. Actual disposal refusals take precedence in the receipt. This does not relabel a fresh request as a retry or pretend that a cup traveled between unrelated requests.
+
 ## Navigation truth
 
 Two one-shot navigation concepts distinguish real browser events from UI state:
@@ -144,7 +150,7 @@ The refusal updates request state but never increments the HTTP attempt count.
 
 ## Aftercare and cup custody
 
-Aftercare lives below the operating controls rather than covering them.
+Aftercare lives below the operating controls rather than covering them. It becomes available at request Attempt 02 or after two distinct addresses remain unresolved in this browser. A held cup also keeps the shelf available if other requests have since been resolved.
 
 Refreshment custody is optional request state:
 
