@@ -22,9 +22,9 @@ html[data-return-pending="true"] #memory-shadow {
 
 @media (prefers-reduced-motion: reduce) {
   .request-carrier,
-  .destination-carriage,
   .memory-shadow {
     transform: none !important;
     transition: none !important;
   }
+  .destination-carriage { transition: none !important; }
 }

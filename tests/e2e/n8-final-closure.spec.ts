@@ -125,7 +125,7 @@ test.describe('N8 final local adversarial closure', () => {
     await expect(page.getByRole('heading', { name: 'STILL NOT FOUND' })).toBeVisible();
   });
 
-  test('keyboard-only destination change reaches Home and clears the resolved request', async ({ page }) => {
+  test('keyboard-only destination change reaches Home and clears the resolved request', async ({ page, baseURL }) => {
     await page.goto('/404.html?closure=keyboard');
 
     const requestId = await page.locator('#request-object').getAttribute('data-request-id');
@@ -141,7 +141,7 @@ test.describe('N8 final local adversarial closure', () => {
     await submit.focus();
     await page.keyboard.press('Enter');
 
-    await expect(page).toHaveURL('http://127.0.0.1:5173/');
+    await expect(page).toHaveURL(`${baseURL}/`);
     await expect(page.getByRole('heading', { name: 'REQUEST DELIVERED' })).toBeVisible();
 
     const remainingIds = await page.evaluate((key) => {

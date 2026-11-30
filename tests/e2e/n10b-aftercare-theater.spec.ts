@@ -70,7 +70,7 @@ async function waitForAftercare(page: import('@playwright/test').Page) {
 }
 
 test.describe('N10B physical aftercare theater', () => {
-  test('desktop keeps the request recognizable while issuing an unmistakable cup', async ({ page }) => {
+  test('desktop retains refreshment on a separate shelf below the request', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const target = '/404.html?n10b=desktop';
     await seedReplay(page, target, 1, 'request-n10b-desktop-0001');
@@ -85,8 +85,8 @@ test.describe('N10B physical aftercare theater', () => {
     expect(stage).not.toBeNull();
     expect(cup).not.toBeNull();
 
-    expect((stage?.width ?? 9999) / (carrier?.width ?? 1)).toBeLessThanOrEqual(0.57);
-    expect((stage?.height ?? 9999) / (carrier?.height ?? 1)).toBeLessThanOrEqual(0.68);
+    expect(stage!.y).toBeGreaterThanOrEqual(carrier!.y + carrier!.height);
+    expect(stage!.width).toBeLessThanOrEqual(carrier!.width);
     expect(cup?.width ?? 0).toBeGreaterThanOrEqual(60);
     expect(cup?.height ?? 0).toBeGreaterThanOrEqual(72);
 
@@ -109,7 +109,7 @@ test.describe('N10B physical aftercare theater', () => {
     await expect(page.locator('#aftercare-message')).toHaveText('YOU LEFT THIS. THE REQUEST DID NOT.');
   });
 
-  test('mobile confines theater to the lower carrier and preserves request context above it', async ({ page }) => {
+  test('mobile keeps retained refreshment below the operative request', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const target = '/404.html?n10b=mobile';
     await seedReplay(page, target, 2, 'request-n10b-mobile-0001');
@@ -126,8 +126,8 @@ test.describe('N10B physical aftercare theater', () => {
     expect(cup).not.toBeNull();
     expect(heading).not.toBeNull();
 
-    expect((stage?.height ?? 9999) / (carrier?.height ?? 1)).toBeLessThanOrEqual(0.48);
-    expect((stage?.y ?? 0)).toBeGreaterThan((carrier?.y ?? 0) + (carrier?.height ?? 0) * 0.48);
+    expect(stage!.y).toBeGreaterThanOrEqual(carrier!.y + carrier!.height);
+    expect(stage!.width).toBeLessThanOrEqual(carrier!.width);
     expect(cup?.width ?? 0).toBeGreaterThanOrEqual(52);
     expect((heading?.y ?? 9999) + (heading?.height ?? 9999)).toBeLessThan(stage?.y ?? 0);
 

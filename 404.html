@@ -74,129 +74,148 @@
               <span>UR / HOLD</span>
             </div>
 
-            <section
-              id="request-object"
-              class="request-carrier"
-              data-state="unresolved"
-              data-navigation-state="idle"
-              aria-labelledby="request-heading"
-            >
-              <div class="carrier-spine" aria-hidden="true">
-                <span class="spine-mark">UR</span>
-                <span class="spine-code">404</span>
-                <span class="spine-index">01</span>
-              </div>
-
-              <div class="carrier-surface">
-                <header class="carrier-header">
-                  <div>
-                    <p id="state-label" class="state-seal"><strong>UNRESOLVED</strong></p>
-                    <p class="carrier-classification">REGISTERED FAILURE</p>
+            <div id="retention-stage" class="retention-stage">
+              <div class="retention-anchor" aria-hidden="true"><span>ROOM PROPERTY</span></div>
+              <div id="retention-drawer" class="retention-drawer">
+                <section
+                  id="request-object"
+                  class="request-carrier"
+                  data-state="unresolved"
+                  data-navigation-state="idle"
+                  aria-labelledby="request-heading"
+                >
+                  <div class="carrier-spine" aria-hidden="true">
+                    <span class="spine-mark">UR</span>
+                    <span class="spine-code">404</span>
+                    <span class="spine-index">01</span>
                   </div>
-                  <span class="carrier-indicator" aria-hidden="true"></span>
-                </header>
 
-                <div class="request-copy">
-                  <h2 id="request-heading">Your failed request</h2>
-                  <p class="request-instruction">The room is holding the exact address that failed.</p>
-                </div>
+                  <div class="carrier-surface">
+                    <header class="carrier-header">
+                      <div>
+                        <p id="state-label" class="state-seal"><strong>UNRESOLVED</strong></p>
+                        <p class="carrier-classification">REGISTERED FAILURE</p>
+                      </div>
+                      <button id="request-release" class="request-release" type="button" aria-describedby="retention-message" hidden>
+                        <span class="release-grip" aria-hidden="true">▥</span>
+                        <span>DISCARD<span class="release-direction" aria-hidden="true"> PULL →</span></span>
+                      </button>
+                    </header>
 
-                <div class="target-window">
-                  <span class="equipment-label">REQUEST TARGET</span>
-                  <code id="failed-request">Loading current address…</code>
-                </div>
-
-                <dl class="request-meta" aria-label="Request registration">
-                  <div>
-                    <dt>IDENTITY</dt>
-                    <dd id="request-id">Registering…</dd>
-                  </div>
-                  <div>
-                    <dt>ATTEMPT</dt>
-                    <dd id="attempt-count">01</dd>
-                  </div>
-                </dl>
-
-                <form id="routing-form">
-                  <fieldset class="destination-module">
-                    <legend>SEND TO</legend>
-
-                    <div id="destination-track" class="detent-track" aria-hidden="true">
-                      <span class="detent-notch detent-notch--current"></span>
-                      <span class="detent-notch detent-notch--home"></span>
-                      <span id="destination-carriage" class="destination-carriage">
-                        <span class="carriage-grip" aria-hidden="true"></span>
-                        <span>ROUTE</span>
-                      </span>
+                    <div class="request-copy">
+                      <h2 id="request-heading">Your failed request</h2>
+                      <p class="request-instruction">The room is holding the exact address that failed.</p>
                     </div>
 
-                    <div class="destination-options">
-                      <label class="destination-option">
-                        <input type="radio" name="destination" value="current" checked />
-                        <span class="destination-number" aria-hidden="true">01</span>
-                        <span>
-                          <strong>THIS ADDRESS</strong>
-                          <small>Return it unchanged</small>
-                        </span>
-                      </label>
-
-                      <label class="destination-option">
-                        <input type="radio" name="destination" value="home" />
-                        <span class="destination-number" aria-hidden="true">02</span>
-                        <span>
-                          <strong>HOME /</strong>
-                          <small>Give it somewhere valid</small>
-                        </span>
-                      </label>
+                    <div class="retention-receipt">
+                      <span id="retention-serial" class="retention-serial">REQUEST RELEASE / MANUAL</span>
+                      <strong class="retention-seal">DISPOSAL DENIED.</strong>
+                      <p id="retention-message">Try the release. Or give the request somewhere valid.</p>
                     </div>
-                  </fieldset>
 
-                  <button id="send-again" class="send-actuator" type="submit">
-                    <span class="actuator-lamp" aria-hidden="true"></span>
-                    <span>SEND AGAIN</span>
-                    <span class="actuator-chevron" aria-hidden="true">→</span>
-                  </button>
-                </form>
-              </div>
+                    <div class="target-window" tabindex="0" role="region" aria-label="Failed request address">
+                      <span class="equipment-label">REQUEST TARGET</span>
+                      <code id="failed-request">Loading current address…</code>
+                    </div>
 
+                    <dl class="request-meta" aria-label="Request registration">
+                      <div>
+                        <dt>IDENTITY</dt>
+                        <dd id="request-id">Registering…</dd>
+                      </div>
+                      <div>
+                        <dt>ATTEMPT</dt>
+                        <dd id="attempt-count">01</dd>
+                      </div>
+                    </dl>
 
-                          <aside
-              id="aftercare-protocol"
-              class="aftercare-protocol"
-              aria-labelledby="aftercare-title"
-              aria-live="polite"
-              aria-atomic="true"
-              hidden
-            >
-              <div class="aftercare-curtain">
-                <div class="aftercare-tray" aria-hidden="true">
-                  <span class="aftercare-rail"></span>
-                  <span class="aftercare-cup">
-                    <i class="aftercare-liquid"></i>
-                    <b>ROOM ISSUE</b>
-                    <em class="aftercare-return-tag">RETURNED<br />UNFINISHED</em>
-                  </span>
-                  <span class="aftercare-tray-stamp">AFTERCARE / 02</span>
-                </div>
+                    <form id="routing-form">
+                      <fieldset class="destination-module">
+                        <legend>SEND TO</legend>
 
-                <div class="aftercare-hatch">
-                  <div class="aftercare-hatch-head" aria-hidden="true">
-                    <span>FACILITY AFTERCARE</span>
-                    <i></i>
+                        <div id="destination-track" class="detent-track" aria-hidden="true">
+                          <span class="detent-notch detent-notch--current"></span>
+                          <span class="detent-notch detent-notch--home"></span>
+                          <span id="destination-carriage" class="destination-carriage">
+                            <span class="carriage-grip" aria-hidden="true"></span>
+                            <span>ROUTE</span>
+                          </span>
+                        </div>
+
+                        <div class="destination-options">
+                          <label class="destination-option">
+                            <input type="radio" name="destination" value="current" checked />
+                            <span class="destination-number" aria-hidden="true">01</span>
+                            <span>
+                              <strong>THIS ADDRESS</strong>
+                              <small>Return it unchanged</small>
+                            </span>
+                          </label>
+
+                          <label class="destination-option">
+                            <input type="radio" name="destination" value="home" />
+                            <span class="destination-number" aria-hidden="true">02</span>
+                            <span>
+                              <strong>HOME /</strong>
+                              <small>Give it somewhere valid</small>
+                            </span>
+                          </label>
+                        </div>
+                      </fieldset>
+
+                      <button id="send-again" class="send-actuator" type="submit">
+                        <span class="actuator-lamp" aria-hidden="true"></span>
+                        <span>SEND AGAIN</span>
+                        <span class="actuator-chevron" aria-hidden="true">→</span>
+                      </button>
+                    </form>
                   </div>
 
-                  <div class="aftercare-copy">
-                    <p id="aftercare-kicker">ATTEMPT 02 / EXPOSURE LIMIT</p>
-                    <h2 id="aftercare-title">REFRESHMENT AUTHORIZED.</h2>
-                    <p id="aftercare-message">HAVE A DRINK. THE REQUEST WILL STILL BE HERE.</p>
-                    <span id="aftercare-state">FACILITY AFTERCARE / ACTIVE</span>
+                </section>
+              </div>
+            </div>
+
+            <div class="aftercare-dock">
+              <button id="aftercare-reopen" type="button" hidden>Inspect refreshment</button>
+              <aside
+                id="aftercare-protocol"
+                class="aftercare-protocol"
+                aria-labelledby="aftercare-title"
+                hidden
+              >
+                <div class="aftercare-controls">
+                  <span class="aftercare-dock-label">FACILITY AFTERCARE</span>
+                  <button id="aftercare-take" type="button">Take cup</button>
+                  <button id="aftercare-close" type="button">File refreshment</button>
+                </div>
+                <div class="aftercare-curtain">
+                  <div class="aftercare-tray" aria-hidden="true">
+                    <span class="aftercare-rail"></span>
+                    <span class="aftercare-cup">
+                      <i class="aftercare-liquid"></i>
+                      <b>ROOM ISSUE</b>
+                      <em class="aftercare-return-tag">RETURNED<br />UNFINISHED</em>
+                    </span>
+                    <span class="aftercare-cup-outline">CUP TAKEN</span>
+                    <span class="aftercare-tray-stamp">AFTERCARE / 02</span>
+                  </div>
+
+                  <div class="aftercare-hatch">
+                    <div class="aftercare-hatch-head" aria-hidden="true">
+                      <span>FACILITY AFTERCARE</span>
+                      <i></i>
+                    </div>
+
+                    <div class="aftercare-copy">
+                      <p id="aftercare-kicker">ATTEMPT 02 / EXPOSURE LIMIT</p>
+                      <h2 id="aftercare-title">REFRESHMENT AUTHORIZED.</h2>
+                      <p id="aftercare-message">HAVE A DRINK. THE REQUEST WILL STILL BE HERE.</p>
+                      <span id="aftercare-state">FACILITY AFTERCARE / ACTIVE</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </aside>
-</section>
-
-
+              </aside>
+            </div>
 
             <div class="bay-floor" aria-hidden="true">
               <span>UNRESOLVED ITEM MUST REMAIN REGISTERED</span>
@@ -221,9 +240,10 @@
 
           <p id="history-empty" class="rack-empty">No other unresolved requests.</p>
           <ul id="unresolved-list" class="rack-list"></ul>
+          <button id="history-more" type="button" hidden></button>
 
           <div class="rack-rule" aria-hidden="true">
-            <span>CAPACITY 04</span>
+            <span>VISIBLE 04</span>
             <span>LOCAL REGISTER</span>
           </div>
         </aside>

@@ -215,3 +215,5 @@ html[data-delivery-pending="true"] .home-intro {
     font-size: .78rem;
   }
 }
+
+.delivery-effects { border-left: 3px solid var(--amber); padding: .7rem; background: var(--room-deep); color: var(--bone); font: 700 .8rem/1.5 ui-monospace,monospace; }

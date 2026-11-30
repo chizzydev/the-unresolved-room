@@ -1,0 +1,81 @@
+.retention-stage {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 835px);
+  margin-inline: auto;
+}
+
+.retention-drawer { position: relative; z-index: 1; }
+.retention-anchor {
+  position: absolute;
+  top: 34%;
+  left: -8px;
+  width: calc(35px + var(--retention-pull, 0px));
+  height: 48px;
+  border: 1px solid #8f7954;
+  background: repeating-linear-gradient(90deg, #b99d69 0 3px, #8c744e 3px 4px);
+  box-shadow: inset 0 2px #d4bd94, inset 0 -3px #5e4c31;
+  transform: rotate(-2deg);
+}
+.retention-anchor span {
+  position: absolute;
+  top: -19px;
+  left: 0;
+  white-space: nowrap;
+  font: 700 .65rem/1.2 ui-monospace, monospace;
+  color: var(--bone);
+  opacity: 0;
+}
+.retention-stage[data-pulling="true"] .retention-anchor span { opacity: 1; }
+
+.request-release {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .3rem .65rem;
+  border: 1px solid #887758;
+  border-radius: 3px;
+  background: linear-gradient(#d1b47c, #b39359);
+  color: #302719;
+  box-shadow: inset 0 2px #e6cfa6, inset 0 -3px #8a7145, 0 2px 3px #0003;
+  font: 800 .75rem/1.25 ui-monospace, monospace;
+  letter-spacing: .06em;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.request-release:hover { background: #d7b879; }
+.request-release:active { cursor: grabbing; }
+.request-release:disabled { cursor: default; }
+.release-grip { font-size: 1.5rem; line-height: 1; }
+.release-direction { display: block; font-size: .65rem; letter-spacing: .12em; }
+.request-release:focus-visible { outline-color: #342a19; }
+
+.retention-receipt {
+  display: grid;
+  gap: .28rem;
+  padding: .6rem .7rem;
+  border-left: 3px solid #968362;
+  background: #c9c1ae;
+  color: #343a33;
+}
+.retention-serial { font: 750 .7rem/1.3 ui-monospace, monospace; letter-spacing: .06em; }
+.retention-receipt p { margin: 0; font-size: .875rem; line-height: 1.4; }
+.retention-seal { display: none; color: #743029; font-size: 1.1rem; letter-spacing: -.02em; }
+.retention-stage[data-retention="retained"] .retention-receipt {
+  border-left-color: #8c4138;
+  background: #cec3ac;
+}
+.retention-stage[data-retention="retained"] .retention-seal { display: block; }
+.retention-stage[data-retention="retained"] .retention-serial { color: #743029; }
+
+@media (max-width: 620px) {
+  .request-release { padding-inline: .5rem; gap: .4rem; }
+  .retention-receipt { padding: .5rem .55rem; }
+  .retention-serial { font-size: .65rem; }
+  .retention-anchor { left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .retention-drawer { translate: none !important; rotate: none !important; }
+}

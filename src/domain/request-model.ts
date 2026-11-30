@@ -1,5 +1,5 @@
 export const REQUEST_SCHEMA_VERSION = 1 as const;
-export const MAX_UNRESOLVED_REQUESTS = 4;
+export const VISIBLE_REQUEST_CAPACITY = 4;
 export const MAX_DISPLAY_TARGET_LENGTH = 1200;
 export const MAX_NAVIGATION_TARGET_LENGTH = 4096;
 
@@ -12,6 +12,8 @@ export interface RequestRecord {
   displayTarget: string;
   navigationTarget?: string | null;
   attemptCount: number;
+  disposalRefusals?: number;
+  refreshmentTakenAtAttempt?: number;
   status: RequestStatus;
   createdAt: number;
   lastFailedAt: number;
@@ -52,7 +54,7 @@ export function refreshRequestTarget(
 export function markReturned(record: RequestRecord, fromAttempt: number, now: number): RequestRecord {
   return {
     ...record,
-    attemptCount: Math.max(record.attemptCount, normalizeAttempt(fromAttempt)) + 1,
+    attemptCount: Math.min(1_000_000, Math.max(record.attemptCount, normalizeAttempt(fromAttempt)) + 1),
     lastFailedAt: now,
     status: 'unresolved',
   };
@@ -73,7 +75,11 @@ export function isRequestRecord(value: unknown): value is RequestRecord {
     typeof candidate.targetKey === 'string' && candidate.targetKey.length >= 3 && candidate.targetKey.length <= 160 &&
     typeof candidate.displayTarget === 'string' && candidate.displayTarget.length <= MAX_DISPLAY_TARGET_LENGTH + 1 &&
     navigationTargetValid &&
+    (candidate.disposalRefusals === undefined ||
+      (Number.isInteger(candidate.disposalRefusals) && candidate.disposalRefusals >= 0 && candidate.disposalRefusals <= 99)) &&
     Number.isInteger(candidate.attemptCount) && (candidate.attemptCount ?? 0) >= 1 && (candidate.attemptCount ?? 0) <= 1_000_000 &&
+    (candidate.refreshmentTakenAtAttempt === undefined ||
+      (Number.isInteger(candidate.refreshmentTakenAtAttempt) && candidate.refreshmentTakenAtAttempt >= 1 && candidate.refreshmentTakenAtAttempt <= (candidate.attemptCount ?? 0))) &&
     candidate.status === 'unresolved' &&
     typeof candidate.createdAt === 'number' && Number.isFinite(candidate.createdAt) &&
     typeof candidate.lastFailedAt === 'number' && Number.isFinite(candidate.lastFailedAt)

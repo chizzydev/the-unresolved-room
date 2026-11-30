@@ -73,7 +73,7 @@ async function seed(page: import('@playwright/test').Page) {
 }
 
 test.describe('N7 populated unresolved rack', () => {
-  test('bounded rack shows three prior requests after current request enters slot four', async ({ page }) => {
+  test('compact rack keeps older requests available instead of evicting them', async ({ page }) => {
     await seed(page);
     await page.goto('/404.html?history=current');
 
@@ -82,13 +82,13 @@ test.describe('N7 populated unresolved rack', () => {
       return raw ? JSON.parse(raw) : null;
     }, storeKey);
 
-    expect(persisted?.unresolved).toHaveLength(4);
+    expect(persisted?.unresolved).toHaveLength(5);
     expect(persisted?.unresolved?.[0]?.navigationTarget).toBe('/404.html?history=current');
-    expect(persisted?.unresolved?.map((item: { id: string }) => item.id)).not.toContain('history-delta-00000004');
+    expect(persisted?.unresolved?.map((item: { id: string }) => item.id)).toContain('history-delta-00000004');
 
     const rack = page.locator('#unresolved-history');
     await expect(rack).toHaveAttribute('data-empty', 'false');
-    await expect(rack).toHaveAttribute('data-count', '3');
+    await expect(rack).toHaveAttribute('data-count', '4');
 
     const slots = page.locator('.history-slot');
     await expect(slots).toHaveCount(3);
@@ -97,7 +97,7 @@ test.describe('N7 populated unresolved rack', () => {
     await expect(slots.nth(1)).toHaveAttribute('data-history-request-id', 'history-beta-00000002');
     await expect(slots.nth(2)).toHaveAttribute('data-history-request-id', 'history-gamma-00000003');
 
-    await expect(page.locator('.rack-header p')).toHaveText('3 other failed requests remain registered.');
+    await expect(page.locator('.rack-header p')).toHaveText('4 other failed requests remain registered.');
   });
 
   test('restore preserves request identity and attempt count without inventing a replay', async ({ page }) => {

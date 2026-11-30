@@ -1,5 +1,6 @@
+import './domain/document-lifecycle';
 import { consumeResolutionIntent } from './domain/navigation-intent';
-import { removeUnresolved, safeStorage } from './domain/request-store';
+import { findById, loadUnresolved, removeUnresolved, safeStorage } from './domain/request-store';
 import { shortRequestId } from './domain/request-model';
 
 const localStore = safeStorage(() => window.localStorage);
@@ -7,6 +8,11 @@ const sessionStore = safeStorage(() => window.sessionStorage);
 const resolution = consumeResolutionIntent(sessionStore, Date.now());
 
 if (resolution) {
+  const deliveredRecord = findById(loadUnresolved(localStore), resolution.requestId);
+  const personalEffects = document.querySelector<HTMLElement>('#delivery-effects');
+  if (personalEffects && deliveredRecord && deliveredRecord.refreshmentTakenAtAttempt === deliveredRecord.attemptCount) {
+    personalEffects.hidden = false;
+  }
   removeUnresolved(localStore, resolution.requestId);
 
   const receipt = document.querySelector<HTMLElement>('#resolution-receipt');

@@ -1,5 +1,4 @@
 import {
-  MAX_UNRESOLVED_REQUESTS,
   REQUEST_SCHEMA_VERSION,
   type RequestRecord,
   isRequestRecord,
@@ -35,11 +34,10 @@ export function loadUnresolved(storage: Storage | null): RequestRecord[] {
 
     const valid = parsed.unresolved
       .filter(isRequestRecord)
-      .sort((a, b) => b.lastFailedAt - a.lastFailedAt)
-      .slice(0, MAX_UNRESOLVED_REQUESTS);
+      .sort((a, b) => b.lastFailedAt - a.lastFailedAt);
 
-    // Rewrite a sanitized envelope when malformed records were discarded or the
-    // list exceeded the bounded rack size.
+    // Sanitize invalid records, but never evict a valid unresolved request
+    // merely because the visible rack is full.
     if (valid.length !== parsed.unresolved.length) {
       saveUnresolved(storage, valid);
     }
@@ -56,16 +54,15 @@ export function loadUnresolved(storage: Storage | null): RequestRecord[] {
 }
 
 export function saveUnresolved(storage: Storage | null, records: RequestRecord[]): RequestRecord[] {
-  const bounded = [...records]
+  const valid = [...records]
     .filter(isRequestRecord)
-    .sort((a, b) => b.lastFailedAt - a.lastFailedAt)
-    .slice(0, MAX_UNRESOLVED_REQUESTS);
+    .sort((a, b) => b.lastFailedAt - a.lastFailedAt);
 
-  if (!storage) return bounded;
+  if (!storage) return valid;
 
   const envelope: RequestEnvelope = {
     version: REQUEST_SCHEMA_VERSION,
-    unresolved: bounded,
+    unresolved: valid,
   };
 
   try {
@@ -75,7 +72,7 @@ export function saveUnresolved(storage: Storage | null, records: RequestRecord[]
     // is blocked or quota is exhausted.
   }
 
-  return bounded;
+  return valid;
 }
 
 export function upsertUnresolved(storage: Storage | null, record: RequestRecord): RequestRecord[] {

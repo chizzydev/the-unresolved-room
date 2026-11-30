@@ -49,9 +49,9 @@ $receipt = [ordered]@{
 
 $downloads = Join-Path $HOME 'Downloads'
 if (-not (Test-Path $downloads)) { $downloads = (Get-Location).Path }
-$out = Join-Path $downloads "The-Unresolved-Room-N2-HTTP-Proof-$nonce.json"
+$out = Join-Path $downloads "The-Unresolved-Room-HTTP-Proof-$nonce.json"
 $receipt | ConvertTo-Json | Set-Content -Encoding utf8 $out
 
 Write-Host "Receipt: $out"
-if (-not $pass) { throw 'N2 HTTP truth gate FAILED. Do not begin championship UI.' }
-Write-Host 'N2 HTTP truth gate: PASS (200 / 404 / 404 with custom page marker)' -ForegroundColor Green
+if (-not $pass) { throw 'Hosted HTTP verification FAILED.' }
+Write-Host 'Hosted HTTP verification: PASS (200 / 404 / 404 with custom page marker)' -ForegroundColor Green

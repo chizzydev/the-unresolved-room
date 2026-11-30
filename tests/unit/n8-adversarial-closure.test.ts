@@ -73,7 +73,7 @@ describe('N8 adversarial domain closure', () => {
     expect(markReturned(record, 40, 300).attemptCount).toBe(41);
   });
 
-  it('survives inaccessible storage and still returns a bounded in-memory result', () => {
+  it('survives inaccessible storage and still returns a usable in-memory result', () => {
     const throwing = {
       length: 0,
       clear() { throw new Error('blocked'); },
@@ -94,10 +94,10 @@ describe('N8 adversarial domain closure', () => {
       }),
     );
 
-    expect(saveUnresolved(throwing, records)).toHaveLength(4);
+    expect(saveUnresolved(throwing, records)).toHaveLength(7);
   });
 
-  it('sanitizes malformed persisted records and preserves the four-record bound', () => {
+  it('sanitizes malformed records without evicting valid older failures', () => {
     const storage = new MemoryStorage();
     const valid = createRequestRecord({
       id: 'request-valid-0001',
@@ -127,7 +127,7 @@ describe('N8 adversarial domain closure', () => {
       }));
     }
 
-    expect(loadUnresolved(storage)).toHaveLength(4);
+    expect(loadUnresolved(storage)).toHaveLength(9);
   });
 
   it('treats replay and resolution intents as fresh, target-bound, one-shot state only', () => {

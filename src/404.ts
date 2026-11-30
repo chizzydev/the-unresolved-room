@@ -1,4 +1,8 @@
+import './domain/document-lifecycle';
+import { bindRoutingControl } from './motion/routing-control';
+import { bindRetentionControl } from './motion/retention-control';
 import {
+  VISIBLE_REQUEST_CAPACITY,
   createRequestRecord,
   markReturned,
   refreshRequestTarget,
@@ -32,8 +36,9 @@ const aftercareTitle = document.querySelector<HTMLElement>('#aftercare-title');
 const aftercareMessage = document.querySelector<HTMLElement>('#aftercare-message');
 const aftercareState = document.querySelector<HTMLElement>('#aftercare-state');
 
+let syncRoutingWithoutMotion: (destination: DestinationValue) => void = () => undefined;
 const noMotion: MotionController = {
-  syncDestination: () => undefined,
+  syncDestination: destination => syncRoutingWithoutMotion(destination),
   playEntry: () => undefined,
   depart: async () => undefined,
 };
@@ -87,11 +92,34 @@ unresolved = upsertUnresolved(localStore, record);
 render(record, returnedFromReplay);
 renderHistory(unresolved, record.id);
 renderAftercare(record, returnedFromReplay);
+if (destinationCarriage && detentTrack) {
+  syncRoutingWithoutMotion = bindRoutingControl(destinationCarriage, detentTrack, commitDestinationFromCarriage);
+}
 void loadMotion(returnedFromReplay);
+
+const retentionStage = document.querySelector<HTMLElement>('#retention-stage');
+const retentionDrawer = document.querySelector<HTMLElement>('#retention-drawer');
+const requestRelease = document.querySelector<HTMLButtonElement>('#request-release');
+const retentionMessage = document.querySelector<HTMLElement>('#retention-message');
+const retentionSerial = document.querySelector<HTMLElement>('#retention-serial');
+if (retentionStage && retentionDrawer && requestRelease && retentionMessage && retentionSerial) {
+  bindRetentionControl({ stage: retentionStage, drawer: retentionDrawer,
+    release: requestRelease, message: retentionMessage, serial: retentionSerial },
+  record.disposalRefusals ?? 0, () => {
+    const persisted = findById(loadUnresolved(localStore), record.id);
+    const count = Math.min(99, Math.max(record.disposalRefusals ?? 0, persisted?.disposalRefusals ?? 0) + 1);
+    record = { ...record, disposalRefusals: count };
+    unresolved = upsertUnresolved(localStore, record);
+    announce(`Disposal denied. ${shortRequestId(record.id)} remains registered. Attempt ${record.attemptCount} unchanged.`);
+    return count;
+  });
+}
 
 routingForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
 
+  if (requestObject?.dataset.navigationState === 'navigating') return;
+  retentionStage?.dispatchEvent(new Event('retention:release'));
   const destination = selectedDestination();
 
   if (destination === 'home') {
@@ -131,7 +159,9 @@ routingForm?.addEventListener('change', () => {
 });
 
 backButton?.addEventListener('click', () => {
-  if (window.history.length > 1) {
+  const previous = document.referrer;
+  // Only use Back when the previous document is a known same-origin destination.
+  if (previous && new URL(previous).origin === location.origin && window.history.length > 1) {
     window.history.back();
     return;
   }
@@ -173,10 +203,10 @@ function renderHistory(records: RequestRecord[], currentId: string): void {
   if (rackCopy) {
     rackCopy.textContent = previous.length === 0
       ? 'No other failed requests remain registered.'
-      : `${previous.length} other failed request${previous.length === 1 ? '' : 's'} remain registered.`;
+      : `${previous.length} other failed request${previous.length === 1 ? ' remains' : 's remain'} registered.`;
   }
 
-  for (const [index, item] of previous.entries()) {
+  const appendRecord = (item: RequestRecord, index: number): void => {
     const listItem = document.createElement('li');
     listItem.className = 'history-slot';
     listItem.dataset.historyRequestId = item.id;
@@ -243,7 +273,27 @@ function renderHistory(records: RequestRecord[], currentId: string): void {
       listItem.append(unavailable);
     }
 
-    historyList.append(listItem);
+    historyList?.append(listItem);
+  };
+  previous.slice(0, VISIBLE_REQUEST_CAPACITY - 1).forEach(appendRecord);
+  const more = document.querySelector<HTMLButtonElement>('#history-more');
+  if (more) {
+    let visible = VISIBLE_REQUEST_CAPACITY - 1;
+    const update = (): void => {
+      more.hidden = visible >= previous.length;
+      more.textContent = `${Math.max(0, previous.length - visible)} older request${previous.length - visible === 1 ? '' : 's'} · show more`;
+    };
+    update();
+    more.onclick = () => {
+      const next = Math.min(previous.length, visible + VISIBLE_REQUEST_CAPACITY - 1);
+      previous.slice(visible, next).forEach((item, index) => appendRecord(item, visible + index));
+      const firstNew = historyList.children[visible] as HTMLElement | undefined;
+      visible = next;
+      update();
+      const link = firstNew?.querySelector<HTMLAnchorElement>('a');
+      if (link) link.focus();
+      else if (firstNew) { firstNew.tabIndex = -1; firstNew.focus(); }
+    };
   }
 }
 
@@ -278,41 +328,51 @@ function renderAftercare(current: RequestRecord, returned: boolean): void {
     if (aftercareState) aftercareState.textContent = 'FACILITY AFTERCARE / ACTIVE';
   }
 
-  // Restoring or refreshing an already-returned request should preserve the
-  // aftercare state without replaying the theatrical issuance event.
-  if (!returned) {
-    aftercareProtocol.hidden = true;
-    return;
-  }
-
+  // The artifact stays available until the visitor files it; restoring it never
+  // creates a request or increments an attempt.
   aftercareProtocol.hidden = false;
-  aftercareProtocol.dataset.phase = 'armed';
+  aftercareProtocol.dataset.phase = 'active';
+  if (returned) announce(mode === 'returned'
+    ? 'Unfinished refreshment returned. Available below the request controls.'
+    : 'Refreshment authorized. Available below the request controls.');
+  renderCupState();
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const revealDelay = reducedMotion ? 0 : 640;
-  const visibleDuration = reducedMotion ? 2600 : 3200;
-
-  window.setTimeout(() => {
-    if (!aftercareProtocol) return;
-    aftercareProtocol.dataset.phase = 'active';
-    announce(
-      mode === 'returned'
-        ? 'Aftercare return. Unfinished refreshment returned to holder.'
-        : 'Aftercare protocol. Refreshment authorized. Have a drink. The request will still be here.',
-    );
-  }, revealDelay);
-
-  window.setTimeout(() => {
-    if (!aftercareProtocol) return;
-    aftercareProtocol.dataset.phase = 'departing';
-
-    window.setTimeout(() => {
-      if (!aftercareProtocol) return;
-      aftercareProtocol.hidden = true;
-      aftercareProtocol.removeAttribute('data-phase');
-    }, reducedMotion ? 0 : 240);
-  }, revealDelay + visibleDuration);
 }
+
+function renderCupState(): void {
+  if (!aftercareProtocol) return;
+  const taken = record.refreshmentTakenAtAttempt === record.attemptCount;
+  aftercareProtocol.dataset.cupState = taken ? 'taken' : 'waiting';
+  const button = document.querySelector<HTMLButtonElement>('#aftercare-take');
+  if (button) button.textContent = taken ? 'Return cup' : 'Take cup';
+  if (taken && aftercareState) aftercareState.textContent = 'CUP TAKEN. REQUEST STILL HERE.';
+}
+
+document.querySelector<HTMLButtonElement>('#aftercare-take')?.addEventListener('click', () => {
+  if (requestObject?.dataset.navigationState === 'navigating') return;
+  const taken = record.refreshmentTakenAtAttempt === record.attemptCount;
+  record = { ...record, refreshmentTakenAtAttempt: taken ? undefined : record.attemptCount };
+  unresolved = upsertUnresolved(localStore, record);
+  if (aftercareState) aftercareState.textContent = record.attemptCount >= 3
+    ? 'RETURNED TO HOLDER / STILL UNRESOLVED' : 'FACILITY AFTERCARE / ACTIVE';
+  renderCupState();
+  announce(taken ? 'Cup returned to holder. Request unchanged.' : 'Cup taken. The request is still here.');
+});
+
+const aftercareClose = document.querySelector<HTMLButtonElement>('#aftercare-close');
+const aftercareReopen = document.querySelector<HTMLButtonElement>('#aftercare-reopen');
+aftercareClose?.addEventListener('click', () => {
+  if (!aftercareProtocol || !aftercareReopen) return;
+  aftercareProtocol.hidden = true;
+  aftercareReopen.hidden = false;
+  aftercareReopen.focus();
+});
+aftercareReopen?.addEventListener('click', () => {
+  if (!aftercareProtocol || !aftercareReopen) return;
+  aftercareProtocol.hidden = false;
+  aftercareReopen.hidden = true;
+  aftercareClose?.focus();
+});
 
 function selectedDestination(): DestinationValue {
   const selected = routingForm?.querySelector<HTMLInputElement>('input[name="destination"]:checked');
@@ -354,12 +414,9 @@ async function loadMotion(returned: boolean): Promise<void> {
         stateLabel,
         attemptCount,
       },
-      commitDestinationFromCarriage,
     );
 
-    // createMotionSystem binds the physical carriage listeners synchronously.
-    // Publish an explicit readiness boundary so production interaction proofs
-    // never race the dynamically imported motion module.
+    // Input is already bound; this marks optional motion enhancement readiness.
     document.documentElement.dataset.motionReady = 'true';
 
     motion.syncDestination(selectedDestination(), true);

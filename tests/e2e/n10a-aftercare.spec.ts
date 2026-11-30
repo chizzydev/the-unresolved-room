@@ -143,6 +143,8 @@ test.describe('N10A Aftercare Protocol', () => {
       timeout: 2500,
     });
 
+    await expect.poll(() => page.locator('#request-object').evaluate(e => Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).m41))).toBeLessThan(0.5);
+
     const geometry = await page.evaluate(() => ({
       viewport: innerWidth,
       documentWidth: document.documentElement.scrollWidth,
