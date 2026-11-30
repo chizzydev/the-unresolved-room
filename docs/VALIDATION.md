@@ -1,8 +1,8 @@
 # Validation
 
-This document records what the final pre-promotion candidate has actually demonstrated and what remains outside the evidence.
+This document records the deployed final product at `4223618d38d4ccf0c5d8effeecacc042aaa130cd` and the limits of its evidence. Documentation-only follow-up commits preserve the product bytes.
 
-## Latest reproduced local closure
+## Recorded product-release verification
 
 | Gate | Result |
 | --- | --- |
@@ -12,7 +12,7 @@ This document records what the final pre-promotion candidate has actually demons
 | WebKit core acceptance | **28/28 PASS** |
 | Git whitespace hygiene | **PASS** |
 
-The browser suites run against an fresh local production build, not the Vite development server.
+The browser suites ran against a fresh local production build, not the Vite development server. Chromium/WebKit counts above are the recorded acceptance results for the unchanged product release. The final documentation pass rechecks protected-file hashes and reruns unit/build gates.
 
 ## Browser acceptance coverage
 
@@ -89,7 +89,7 @@ Run browser engines sequentially or give them separate output directories. The b
 
 Local build tests do **not** certify Netlify's deployed document status.
 
-After the final push, verify the public host independently:
+The live host was independently rechecked on 30 November 2026: root returned 200, and fresh shallow/nested misses returned 404 with custom content. The example links below also returned 404. Repeat these requests for future regression checks:
 
 ```bash
 curl -I https://the-unresolved-room.netlify.app/
@@ -97,7 +97,7 @@ curl -I https://the-unresolved-room.netlify.app/this-request-does-not-exist
 curl -I https://the-unresolved-room.netlify.app/archive/door/that/is/not/here
 ```
 
-Required:
+Observed production responses and expected contract:
 
 ```text
 /                                      → 200
@@ -105,7 +105,7 @@ Required:
 /archive/door/that/is/not/here         → 404
 ```
 
-Then exercise the hosted lifecycle:
+The recorded live demo completed this lifecycle with document responses **404 → 404 → 404 → 200** and no application runtime errors observed during capture. Keep this path for future regression checks:
 
 ```text
 fresh missing URL
@@ -144,7 +144,7 @@ Automated tooling and semantic inspection reduce risk but are not presented as c
 
 ## Performance evidence
 
-Final-candidate local lab sample:
+Product-release local lab sample:
 
 - viewport: 390px mobile;
 - download: 1.6 Mbps;
@@ -176,11 +176,11 @@ The release is identified by its Git commit and lockfile. The stale hand-maintai
 
 Unused bootstrap/publish helpers, one-shot source mutators and obsolete substring assertions were removed. Functional unit/browser coverage and the production-build/HTTP verifiers remain. Generated builds, browser results and traces are ignored rather than committed.
 
-## Hosted release verification protocol
+## Production verification performed / future regression checklist
 
-Run these checks after publishing the commit; local results do not certify the current host. The release report records observed HTTP statuses, deployment fingerprints and browser closure separately so this document does not claim proof of a future deployment.
+Production HTTP and lifecycle observations are recorded above. The product release passed hosted closure, including six deployed JS/CSS asset fingerprints matching the tested build, direct typed-URL exploration at desktop/mobile widths, keyboard recovery and reduced motion. Preserve the following checklist for future regression verification:
 
-- committed build matches reviewed candidate;
+- deployed product matches the verified product release;
 - `main` / `origin/main` point to the intended final commit;
 - working tree is clean;
 - Netlify serves the new build;

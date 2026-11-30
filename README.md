@@ -7,6 +7,7 @@
 Built for the **haX.baby 404 Hackathon** · World: **Haunted**
 
 **[Live site](https://the-unresolved-room.netlify.app/)** ·
+**[56-second walkthrough](https://youtu.be/E-OyjvQioZY)** ·
 **[Break it on purpose](https://the-unresolved-room.netlify.app/this-request-does-not-exist)** ·
 **[Try a nested miss](https://the-unresolved-room.netlify.app/archive/door/that/is/not/here)**
 
@@ -251,7 +252,7 @@ For the deeper implementation map, see **[docs/ARCHITECTURE.md](docs/ARCHITECTUR
 
 ## Accessibility and resilience
 
-The final candidate keeps the same recovery model across pointer, keyboard and reduced-motion use.
+The deployed submission build keeps the same recovery model across pointer, keyboard and reduced-motion use.
 
 Implemented and tested behavior includes:
 
@@ -283,7 +284,7 @@ The product deliberately avoids heavy media:
 - CSS-drawn physical objects;
 - system font stacks.
 
-In the final local production-build lab, the application payload was approximately **32.9 KB gzip** for the custom 404 HTML plus its compiled JS/CSS assets (about **29.7 KB** for JS/CSS alone). A throttled 390px mobile sample at 1.6 Mbps / 150 ms latency / 4× CPU slowdown observed FCP/LCP around one second. Those are local lab samples, not production field metrics.
+In the product-release local production-build lab, the application payload was approximately **32.9 KB gzip** for the custom 404 HTML plus its compiled JS/CSS assets (about **29.7 KB** for JS/CSS alone). A throttled 390px mobile sample at 1.6 Mbps / 150 ms latency / 4× CPU slowdown observed FCP/LCP around one second. Those are local lab samples, not production field metrics.
 
 ---
 
@@ -326,7 +327,7 @@ The build verifier requires both production documents and their compiled assets.
 npm test
 ```
 
-Final candidate: **21/21 passed**.
+Product-release verification: **21/21 passed**.
 
 ### Chromium against a fresh production build
 
@@ -335,7 +336,7 @@ npx playwright install chromium
 npx playwright test --config=playwright.build.config.ts
 ```
 
-Final candidate: **69/69 passed**.
+Product-release verification: **69/69 passed**.
 
 ### Core WebKit acceptance
 
@@ -355,7 +356,7 @@ npx playwright test \
   --browser=webkit
 ```
 
-Final candidate: **28/28 passed**.
+Product-release verification: **28/28 passed**.
 
 The test suite covers request continuity, real recovery, disposal resistance, retained refusal, cup custody, unfinished return, historical restoration, keyboard flow, reduced motion, mobile containment, animation failure, fresh-tab recovery and accessibility checks.
 
@@ -402,6 +403,14 @@ docs/
   DISCLOSURE.md
   images/
 ```
+
+---
+
+## Walkthrough
+
+The [final YouTube walkthrough](https://youtu.be/E-OyjvQioZY) is approximately **56 seconds**, within the hackathon's [optional 60-second screen-recording length](https://www.hax.baby/hack404). It uses real footage of the deployed product, with captions and framing for readability.
+
+**ElevenLabs** narration and word-level caption timing are editorial/demo-only. The submitted application remains intentionally silent, with no ElevenLabs runtime integration or audio asset. See [disclosure and demo-production credits](docs/DISCLOSURE.md).
 
 ---
 

@@ -27,11 +27,27 @@ Codex assisted with:
 
 - an independent rubric-based audit of the frozen production build;
 - adversarial engineering review;
-- implementation of the final refinement candidate;
+- implementation and refinement of the submitted product;
 - regression-test development;
 - production-build browser-fixture development;
 - Chromium and WebKit validation;
 - final repository review and release verification.
+
+### ElevenLabs
+
+ElevenLabs was used only to produce the optional [submission walkthrough](https://youtu.be/E-OyjvQioZY):
+
+- **Sam — crisp British narration** voice;
+- **`eleven_v4`** for narration generation;
+- **ElevenLabs Scribe** for word-level timing used to prepare captions.
+
+The generated narration is editorial material for the demo video. **The submitted application itself remains intentionally silent** and contains no ElevenLabs runtime integration or audio asset.
+
+## Demo production
+
+Codex captured the real deployed application through **Playwright/Chromium**. **FFmpeg** assembled the walkthrough, captions and framing. All product imagery in the walkthrough is captured from the real deployed application. No AI-generated product footage, stock video or stock music is used.
+
+The walkthrough is an edited live recording: cuts, close-ups, native-frame holds and recorded-pointer annotations support readability. The demo's narration is separate from the application runtime.
 
 ## Human direction and review
 
@@ -75,11 +91,11 @@ The application is intentionally silent.
 
 ## Screenshot provenance
 
-Images under `docs/images/` are captures of the final local production-build candidate.
+Images under `docs/images/` are captures of local production builds showing the deployed final interface.
 
 They are documentation evidence, not runtime application assets.
 
-If the final published implementation differs materially from those captures, regenerate them before the repository is finalized.
+Regenerate these captures only if a future product change materially alters the pictured states.
 
 ## Disclosure boundary
 
@@ -87,4 +103,4 @@ The initial frozen-baseline audit preceded Codex implementation. Later review an
 
 The ChatGPT role list records the supplied project history; it is not a claim that every earlier conversation was independently reconstructed.
 
-The final submission disclosure should be updated if any additional AI tool or third-party asset is introduced after this file is reviewed.
+Update both this repository disclosure and the final submission disclosure if any additional AI tool or third-party asset is introduced, including in a future walkthrough revision. The two disclosures must agree.

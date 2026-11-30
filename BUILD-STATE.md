@@ -3,11 +3,17 @@
 **Project:** The Unresolved Room
 **Competition:** haX.baby 404 Hackathon
 **World:** Haunted
-**Status:** final candidate — engineering feature freeze
+**Status:** final submission build — deployed and feature-frozen
+
+**Product release commit:** `4223618d38d4ccf0c5d8effeecacc042aaa130cd`
+
+**Production:** [the-unresolved-room.netlify.app](https://the-unresolved-room.netlify.app/)
+
+**Walkthrough:** [56-second final demo](https://youtu.be/E-OyjvQioZY)
 
 > **Nothing unresolved disappears.**
 
-This file records the release candidate and its verification boundary.
+This file records the deployed product and its verification boundary. Documentation-only commits may follow the product release without changing application, test, configuration or asset bytes.
 
 ## Submission-critical behavior
 
@@ -47,7 +53,7 @@ The design is intentionally procedural rather than decorative: the Haunted world
 
 ## Final local engineering closure
 
-Release gates reproduced on the integration branch on 30 November 2026:
+Recorded product-release acceptance on 30 November 2026:
 
 | Gate | Result |
 | --- | --- |
@@ -59,9 +65,13 @@ Release gates reproduced on the integration branch on 30 November 2026:
 
 The fresh production-build browser fixture uses `playwright.build.config.ts` and `scripts/serve-build.mjs`.
 
-## Hosted closure required after final push
+## Production verification performed / future regression checklist
 
-The final deployed revision must still be checked independently for:
+The product release `4223618d38d4ccf0c5d8effeecacc042aaa130cd` was deployed to Netlify and independently rechecked on 30 November 2026. Root returned **200**; fresh shallow and nested missing documents both returned **404** with the custom page. The README's two example missing links also returned **404**.
+
+The recorded live demo followed **404 → 404 → 404 → 200**, with no application runtime errors observed during capture. The production lifecycle, direct typed-address discovery, mobile/keyboard recovery and deployed asset fingerprints were verified for this product release.
+
+The following checks were completed for the deployed product and remain the future regression checklist:
 
 1. root document `200`;
 2. fresh shallow missing document `404`;
